@@ -3015,7 +3015,7 @@ function resetFilters(){
   updatePriceLabel();
   currentHP = 'all';
   document.querySelectorAll('.chip').forEach(el => el.classList.remove('active'));
-  document.querySelector('.chip[data-hp="all"]').classList.add('active');
+  document.querySelector('.chip[data-hp="all"]')?.classList.add('active');
   currentSort = 'popular';
   document.querySelectorAll('.sort-btn').forEach(el => el.classList.remove('active'));
   document.querySelector('.sort-btn').classList.add('active');

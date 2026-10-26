@@ -90,6 +90,14 @@
   #brandFilterButtons button[aria-pressed=true]{background:#0369a1;color:#fff;border-color:#0369a1;box-shadow:0 3px 12px #0369a124}
   #brandFilterButtons button:focus-visible,.fgc-actions button:focus-visible,.fgc-actions a:focus-visible{outline:3px solid #38bdf8;outline-offset:3px}
   #productsGrid{display:grid;align-items:stretch}
+  #hpFilterButtons{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  #hpFilterButtons[hidden],#loadMoreProducts[hidden]{display:none!important}
+  #hpFilterButtons button,#loadMoreProducts{border:1px solid #cbd5e1;border-radius:12px;padding:10px 16px;min-height:44px;font:inherit;font-weight:800;cursor:pointer;background:#fff;color:#334155}
+  #hpFilterButtons button[aria-pressed=true],#loadMoreProducts{background:#0369a1;color:white;border-color:#0369a1}
+  #hpFilterButtons button:focus-visible,#loadMoreProducts:focus-visible{outline:3px solid #38bdf8;outline-offset:3px}
+  #catalogPagination{text-align:center;margin-top:24px}#visibleProductsCount{margin-bottom:12px;color:#64748b}
+  .dark #hpFilterButtons button{background:#0f172a;color:#e2e8f0;border-color:#334155}
+  .dark #hpFilterButtons button[aria-pressed=true]{background:#0284c7;color:white}
   .fgc-card{border:1px solid #dbe4ee;border-radius:24px;background:white;overflow:hidden;display:flex;flex-direction:column;min-width:0;color:#0f172a}
   .fgc-media{height:205px;padding:22px;background:#f8fafc;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid #eef2f6}
   .fgc-media img{width:100%;height:155px;object-fit:contain;mix-blend-mode:multiply}
@@ -139,10 +147,25 @@
   categoryName=v=>categories[v]||v;
   publicPriceMarkup=p=>`<div class="fgc-price">${Number(p.originalPrice)>Number(p.price)&&Number(p.price)>0?`<s>${e(formatPrice(p.originalPrice))} ج.م</s>`:''}<strong>${e(price(p))}</strong><small>${e(priceLabel(p))}</small></div>`;
   function wa(p){return waLink(`السلام عليكم، أريد طلب المنتج والاستفسار عن:\n${brands[p.brand]||p.brand} ${p.name}\nالموديل: ${p.model}${p.color?'\nاللون: '+p.color:''}\nالسعر الحالي: ${price(p)}\nالسعر شامل التركيب المجاني.\nبرجاء تأكيد السعر والتوفر وتفاصيل التوريد والضمان.`);}
+  const pageSize=15;
+  let visibleLimit=pageSize, filteredProducts=[], previousBrand='all';
+  function updateCapacityFilters(brand){
+    const capacities=[...new Set(products.filter(p=>brand==='all'||p.brand===brand).map(p=>Number(p.hp)).filter(hp=>Number.isFinite(hp)&&hp>0))].sort((a,b)=>a-b);
+    if(brand!==previousBrand || !capacities.some(hp=>String(hp)===String(currentHP))) currentHP='all';
+    previousBrand=brand;
+    const bar=document.getElementById('hpFilterButtons');
+    bar.hidden=brand==='all';
+    bar.innerHTML='<span>القدرة بالأحصنة:</span>'+['all',...capacities.map(String)].map(hp=>`<button type="button" data-hp="${hp}" aria-pressed="${String(currentHP)===hp}">${hp==='all'?'كل القدرات':hp+' حصان'}</button>`).join('');
+  }
+  setHPFilter=hp=>{currentHP=hp;applyFilters();};
   renderProducts=list=>{
+    filteredProducts=list;
+    const visible=list.slice(0,visibleLimit);
+    document.getElementById('loadMoreProducts').hidden=visible.length>=list.length;
+    document.getElementById('visibleProductsCount').textContent=list.length?'عرض '+visible.length+' من '+list.length+' منتج':'';
     document.getElementById('resultsCount').textContent=list.length;
     document.getElementById('noResults').classList.toggle('hidden',!!list.length);
-    document.getElementById('productsGrid').innerHTML=list.map(p=>`<article class="fgc-card" data-model="${e(p.model)}" data-brand="${e(p.brand)}">${media(p)}<div class="fgc-body"><div class="fgc-tags"><span>${e(brands[p.brand]||p.brand)}</span><span>${e(categories[p.category]||p.category)}</span>${p.hp?`<span>${e(p.hp)} حصان</span>`:''}${p.color?`<span>${e(p.color)}</span>`:''}${type(p)?`<span>${e(type(p))}</span>`:''}</div><h3>${e(p.name)}</h3><div class="fgc-model">${e(p.model)}</div><div class="fgc-specs"><div><small>${p.hp?'القدرة':'الفئة'}</small><b>${e(p.hp?p.hp+' حصان':categories[p.category])}</b></div><div><small>الغاز</small><b>${e(p.refrigerant||'R410A')}</b></div>${p.color?`<div><small>اللون</small><b>${e(p.color)}</b></div>`:''}<div><small>التشغيل</small><b>${e(p.cooling||'غير مذكور')}</b></div></div>${p.modelNeedsConfirmation?'<div class="fgc-note">كود هذه القدرة يحتاج تأكيدًا من المورد</div>':''}${publicPriceMarkup(p)}<div class="fgc-actions"><button class="fgc-primary" type="button" data-detail="${e(p.id)}">التفاصيل</button><a class="fgc-whatsapp" target="_blank" rel="noopener" href="${e(wa(p))}">واتساب</a><button type="button" data-compare="${e(p.id)}">قارن</button></div></div></article>`).join('');
+    document.getElementById('productsGrid').innerHTML=visible.map(p=>`<article class="fgc-card" data-model="${e(p.model)}" data-brand="${e(p.brand)}">${media(p)}<div class="fgc-body"><div class="fgc-tags"><span>${e(brands[p.brand]||p.brand)}</span><span>${e(categories[p.category]||p.category)}</span>${p.hp?`<span>${e(p.hp)} حصان</span>`:''}${p.color?`<span>${e(p.color)}</span>`:''}${type(p)?`<span>${e(type(p))}</span>`:''}</div><h3>${e(p.name)}</h3><div class="fgc-model">${e(p.model)}</div><div class="fgc-specs"><div><small>${p.hp?'القدرة':'الفئة'}</small><b>${e(p.hp?p.hp+' حصان':categories[p.category])}</b></div><div><small>الغاز</small><b>${e(p.refrigerant||'R410A')}</b></div>${p.color?`<div><small>اللون</small><b>${e(p.color)}</b></div>`:''}<div><small>التشغيل</small><b>${e(p.cooling||'غير مذكور')}</b></div></div>${p.modelNeedsConfirmation?'<div class="fgc-note">كود هذه القدرة يحتاج تأكيدًا من المورد</div>':''}${publicPriceMarkup(p)}<div class="fgc-actions"><button class="fgc-primary" type="button" data-detail="${e(p.id)}">التفاصيل</button><a class="fgc-whatsapp" target="_blank" rel="noopener" href="${e(wa(p))}">واتساب</a><button type="button" data-compare="${e(p.id)}">قارن</button></div></div></article>`).join('');
   };
   document.getElementById('productsGrid').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.dataset.detail)openProductModal(b.dataset.detail);if(b.dataset.compare)addToCompare(b.dataset.compare);});
   const colorFamily=p=>p.brand==='Sharp'&&/^AY-XP\d+YHE[BSR]?$/.test(p.model)?p.model.replace(/[BSR]$/,''):'';
@@ -167,6 +190,13 @@
     bar.className='fg-brandbar';bar.setAttribute('role','group');bar.setAttribute('aria-label','فلتر الماركة');
     bar.innerHTML=Object.entries(brands).map(([k,v])=>`<button type="button" data-brand="${e(k)}" aria-pressed="${k==='all'}">${e(v)}</button>`).join('');
     bar.addEventListener('click',event=>{const b=event.target.closest('button[data-brand]');if(b)setBrandFilter(b.dataset.brand);});
+    document.querySelectorAll('.chip[data-hp]').forEach(button=>button.remove());
+    const hpBar=document.createElement('div');hpBar.id='hpFilterButtons';hpBar.setAttribute('role','group');hpBar.setAttribute('aria-label','فلتر القدرة بالأحصنة');bar.after(hpBar);
+    hpBar.addEventListener('click',event=>{const button=event.target.closest('button[data-hp]');if(button)setHPFilter(button.dataset.hp);});
+    const paging=document.createElement('div');paging.id='catalogPagination';
+    paging.innerHTML='<p id="visibleProductsCount" role="status" aria-live="polite"></p><button id="loadMoreProducts" type="button" aria-controls="productsGrid">إظهار المزيد</button>';
+    document.getElementById('productsGrid').after(paging);
+    document.getElementById('loadMoreProducts').addEventListener('click',()=>{visibleLimit+=pageSize;renderProducts(filteredProducts);});
     for(const id of ['categoryFilter','apCategory']){const s=document.getElementById(id);if(s)for(const k of ['purifier','curtain'])if(![...s.options].some(o=>o.value===k))s.add(new Option(categories[k],k));}
     for(const id of ['apBrand']){const s=document.getElementById(id);if(s)for(const [k,v]of Object.entries(brands))if(k!=='all'&&![...s.options].some(o=>o.value===k))s.add(new Option(v,k));}
     for(const id of ['typeFilter','apType']){const s=document.getElementById(id);if(s)for(const [k,v]of [['Unknown','غير محدد بالقائمة'],['Other','أخرى']])if(![...s.options].some(o=>o.value===k))s.add(new Option(v,k));}
@@ -175,9 +205,11 @@
   window.setBrandFilter=brand=>{document.getElementById('brandFilter').value=brand;applyFilters();};
   applyFilters=()=>{
     const brand=document.getElementById('brandFilter').value;
+    visibleLimit=pageSize;
+    updateCapacityFilters(brand);
     document.querySelectorAll('#brandFilterButtons button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brand===brand)));
     const search=document.getElementById('searchInput').value.toLowerCase().trim(), t=document.getElementById('typeFilter').value,c=document.getElementById('categoryFilter').value,max=Number(document.getElementById('priceRange').value);
-    let filtered=products.filter(p=>(brand==='all'||p.brand===brand)&&(t==='all'||p.type===t)&&(c==='all'||p.category===c)&&(currentHP==='all'||String(p.hp)===String(currentHP))&&(!Number(p.price)||Number(p.price)<=max)&&(!search||[p.model,p.name,p.series,p.brand,brands[p.brand],p.modelAlias,p.color,p.cooling,...(p.features||[])].join(' ').toLowerCase().includes(search)));
+    let filtered=products.filter(p=>(brand==='all'||p.brand===brand)&&(t==='all'||p.type===t)&&(c==='all'||p.category===c)&&(currentHP==='all'||String(Number(p.hp))===String(currentHP))&&(!Number(p.price)||Number(p.price)<=max)&&(!search||[p.model,p.name,p.series,p.brand,brands[p.brand],p.modelAlias,p.color,p.cooling,...(p.features||[])].join(' ').toLowerCase().includes(search)));
     filtered.sort((a,b)=>currentSort==='priceAsc'?(Number(a.price)||Infinity)-(Number(b.price)||Infinity):currentSort==='priceDesc'?(Number(b.price)||0)-(Number(a.price)||0):scoreProduct(b)-scoreProduct(a)||(Number(a.price)||Infinity)-(Number(b.price)||Infinity));
     renderProducts(filtered);
   };
