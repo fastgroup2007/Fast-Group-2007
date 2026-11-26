@@ -1182,7 +1182,7 @@
       <div id="adminCustomersView" data-admin-view="customers" class="admin-view hidden flex-1 overflow-y-auto admin-scroll p-5">
         <div class="rounded-[1.5rem] border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-900/20 p-4 mb-5">
           <div class="font-black text-lg text-brand-800 dark:text-brand-200">سجل العميل</div>
-          <div class="text-sm text-slate-600 dark:text-slate-400 mt-1">اختار أي عميل من القائمة، وهتلاقي تحت بياناته كل الشغل اللي اتعمل عنده، الفريق اللي راح، التقرير، والمشتريات.</div>
+          <div class="text-sm text-slate-600 dark:text-slate-400 mt-1">اضغط على أي عميل من القائمة، وسجله هيظهر فوق على طول تحت اسمه: كل الشغل اللي اتعمل عنده، الفريق اللي راح، التقرير، والمشتريات. واضغط عليه تاني عشان تقفل سجله وترجع لتسجيل عميل جديد.</div>
         </div>
         <div class="grid xl:grid-cols-[380px,1fr] gap-5">
           <div class="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-5">
@@ -1228,6 +1228,8 @@
           </div>
 
           <div class="grid gap-5">
+            <div id="crmCustomerProfile" class="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-5"></div>
+
             <div class="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-5">
               <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
                 <div>
@@ -1249,8 +1251,6 @@
               </div>
               <div id="crmCustomersList" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             </div>
-
-            <div id="crmCustomerProfile" class="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-5"></div>
           </div>
         </div>
       </div>
@@ -4064,8 +4064,21 @@ function renderCustomers(){
 
 function selectCustomer(id){
   if(!canAccessAdmin('customers')) return;
-  selectedCrmCustomerId = id;
+  selectedCrmCustomerId = selectedCrmCustomerId === id ? null : id;
   renderCrm();
+  if(selectedCrmCustomerId){
+    document.getElementById('crmCustomerProfile')?.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+function startNewCustomer(){
+  if(!canAccessAdmin('customers')) return;
+  selectedCrmCustomerId = null;
+  resetCustomerForm();
+  renderCrm();
+  const nameInput = document.getElementById('crmCustomerName');
+  nameInput?.scrollIntoView({behavior:'smooth', block:'center'});
+  nameInput?.focus();
 }
 
 function renderCustomerProfile(){
@@ -4073,7 +4086,7 @@ function renderCustomerProfile(){
   if(!el) return;
   const c = crmCustomerById(selectedCrmCustomerId);
   if(!c){
-    el.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-500">اختار عميل أو أضف عميل جديد.</div>`;
+    el.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-500 grid gap-3 justify-items-center"><div>اختار عميل من القائمة لعرض سجله، أو سجل عميل جديد.</div><button type="button" onclick="startNewCustomer()" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 font-black text-sm">تسجيل عميل جديد</button></div>`;
     return;
   }
   const jobs = crmData.jobs.filter(j => j.customerId === c.id);
