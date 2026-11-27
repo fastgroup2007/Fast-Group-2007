@@ -1267,7 +1267,20 @@
             </div>
             <div class="grid gap-3">
               <input type="hidden" id="crmJobId">
-              <select id="crmJobCustomer" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
+              <div class="flex gap-2 items-stretch">
+                <select id="crmJobCustomer" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
+                <button type="button" onclick="toggleJobNewCustomer()" class="rounded-2xl border-2 border-dashed border-brand-400 dark:border-brand-600 text-brand-600 dark:text-brand-400 px-4 font-black text-sm whitespace-nowrap hover:bg-brand-50 dark:hover:bg-brand-900/20 transition">+ عميل جديد</button>
+              </div>
+              <div id="crmJobNewCustomerBox" class="hidden grid gap-2 rounded-2xl border border-dashed border-brand-300 dark:border-brand-700 bg-brand-50/50 dark:bg-brand-900/10 p-3">
+                <div class="text-sm font-black text-brand-700 dark:text-brand-300">تسجيل عميل جديد من هنا، من غير ما تسيب الشغلانة</div>
+                <div class="grid md:grid-cols-3 gap-2">
+                  <input id="crmJobNewCustomerName" type="text" placeholder="اسم العميل" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <input id="crmJobNewCustomerPhone" type="tel" placeholder="رقم الهاتف" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <input id="crmJobNewCustomerArea" type="text" placeholder="المنطقة (اختياري)" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                </div>
+                <button type="button" onclick="saveJobNewCustomer()" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 font-black text-sm">حفظ العميل واختياره للشغلانة</button>
+                <div class="text-xs text-slate-500">أو املأ البيانات واضغط "حفظ الشغل" على طول، والعميل هيتسجل لوحده مع الشغلانة.</div>
+              </div>
               <select id="crmJobProject" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
               <select id="crmJobTechnician" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
               <div id="assistantsBuilder" class="grid gap-2"></div>
@@ -4081,6 +4094,76 @@ function startNewCustomer(){
   nameInput?.focus();
 }
 
+function toggleJobNewCustomer(){
+  const box = document.getElementById('crmJobNewCustomerBox');
+  if(!box) return;
+  box.classList.toggle('hidden');
+  if(!box.classList.contains('hidden')) document.getElementById('crmJobNewCustomerName')?.focus();
+}
+function readJobNewCustomer(){
+  const box = document.getElementById('crmJobNewCustomerBox');
+  if(!box || box.classList.contains('hidden')) return null;
+  const name = document.getElementById('crmJobNewCustomerName').value.trim();
+  if(!name) return null;
+  return {
+    name,
+    phone: document.getElementById('crmJobNewCustomerPhone').value.trim(),
+    area: document.getElementById('crmJobNewCustomerArea').value.trim()
+  };
+}
+function clearJobNewCustomer(){
+  ['crmJobNewCustomerName','crmJobNewCustomerPhone','crmJobNewCustomerArea'].forEach(fieldId => {
+    const el = document.getElementById(fieldId);
+    if(el) el.value = '';
+  });
+  document.getElementById('crmJobNewCustomerBox')?.classList.add('hidden');
+}
+function createQuickCustomer(name, phone, area){
+  const now = new Date().toISOString();
+  const customer = {
+    id: crmId('customer'),
+    name: String(name || '').trim(),
+    phone: String(phone || '').trim(),
+    altPhone: '',
+    area: String(area || '').trim(),
+    address: '',
+    status: 'جديد',
+    parentCustomerId: '',
+    idCard: null,
+    taxInvoice: null,
+    notes: '',
+    createdAt: now,
+    updatedAt: now
+  };
+  crmData.customers.unshift(customer);
+  logAudit('إضافة عميل', `${customer.name} — ${customer.phone}`);
+  return customer;
+}
+function selectJobCustomer(id){
+  const sel = document.getElementById('crmJobCustomer');
+  if(!sel) return;
+  if(![...sel.options].some(opt => opt.value === id)){
+    const customer = crmCustomerById(id);
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = customer ? `${customer.name} - ${customer.phone}` : id;
+    sel.appendChild(opt);
+  }
+  sel.value = id;
+}
+async function saveJobNewCustomer(){
+  if(!requireAdminAccess('customers')) return;
+  const draft = readJobNewCustomer();
+  if(!draft){ toast(crmFieldError(document.getElementById('crmJobNewCustomerName'),'اكتب اسم العميل').message); return; }
+  if(!draft.phone){ toast(crmFieldError(document.getElementById('crmJobNewCustomerPhone'),'اكتب رقم هاتف العميل').message); return; }
+  const customer = createQuickCustomer(draft.name, draft.phone, draft.area);
+  await saveCrmData();
+  clearJobNewCustomer();
+  renderCrm();
+  selectJobCustomer(customer.id);
+  toast('تم تسجيل العميل واختياره للشغلانة');
+}
+
 function renderCustomerProfile(){
   const el = document.getElementById('crmCustomerProfile');
   if(!el) return;
@@ -4401,6 +4484,14 @@ function fillJobForm(id){
 
 async function saveJob(){
   if(!requireAdminAccess('jobs')) return;
+  const inlineCustomer = readJobNewCustomer();
+  if(inlineCustomer){
+    if(!canAccessAdmin('customers')){ toast('ليس لديك صلاحية إضافة عميل جديد'); return; }
+    if(!inlineCustomer.phone){ toast(crmFieldError(document.getElementById('crmJobNewCustomerPhone'),'اكتب رقم هاتف العميل').message); return; }
+    const created = createQuickCustomer(inlineCustomer.name, inlineCustomer.phone, inlineCustomer.area);
+    selectJobCustomer(created.id);
+    clearJobNewCustomer();
+  }
   if(!crmData.customers.length){ toast('أضف عميل أولًا'); return; }
   // collect dynamic assistants
   const assistantRows = document.querySelectorAll('#assistantsBuilder .assistant-row');
