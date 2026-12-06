@@ -169,6 +169,8 @@
           <div class="fgm-field"><label for="fgm-brand">ماركة الجهاز *</label><select id="fgm-brand" name="brand" required aria-describedby="fgm-brand-error"><option value="">اختار الماركة</option>${BRANDS.map(brand => '<option>' + brand + '</option>').join('')}</select><span id="fgm-brand-error" class="fgm-error" hidden></span></div>
           <div class="fgm-field fgm-wide"><label for="fgm-service">نوع الصيانة *</label><select id="fgm-service" name="service" required aria-describedby="fgm-service-error"><option value="">اختار نوع الصيانة</option>${SERVICES.map(service => '<option>' + service + '</option>').join('')}</select><span id="fgm-service-error" class="fgm-error" hidden></span></div>
           <div class="fgm-field fgm-wide"><label for="fgm-problem">وصف المشكلة *</label><textarea id="fgm-problem" name="problem" rows="4" required maxlength="1200" placeholder="مثال: التكييف تبريده ضعيف وبيسرّب مياه. اكتب كود الموديل لو موجود." aria-describedby="fgm-problem-error"></textarea><span id="fgm-problem-error" class="fgm-error" hidden></span></div>
+          <div class="fgm-field"><label for="fgm-preferred-time">الوقت المفضل (بالساعة) (اختياري)</label><input id="fgm-preferred-time" type="time" step="900" aria-describedby="fgm-preferred-help"><span class="fgm-help">اختار الوقت من الساعة، أو من القائمة السريعة.</span></div>
+          <div class="fgm-field"><label for="fgm-preferred-quick">وقت سريع (نص ساعة)</label><select id="fgm-preferred-quick"><option value="">بدون اختيار سريع</option><option value="07:00">7:00 ص</option><option value="07:30">7:30 ص</option><option value="08:00">8:00 ص</option><option value="08:30">8:30 ص</option><option value="09:00">9:00 ص</option><option value="09:30">9:30 ص</option><option value="10:00">10:00 ص</option><option value="10:30">10:30 ص</option><option value="11:00">11:00 ص</option><option value="11:30">11:30 ص</option><option value="12:00">12:00 م</option><option value="12:30">12:30 م</option><option value="13:00">1:00 م</option><option value="13:30">1:30 م</option><option value="14:00">2:00 م</option><option value="14:30">2:30 م</option><option value="15:00">3:00 م</option><option value="15:30">3:30 م</option><option value="16:00">4:00 م</option><option value="16:30">4:30 م</option><option value="17:00">5:00 م</option><option value="17:30">5:30 م</option><option value="18:00">6:00 م</option><option value="18:30">6:30 م</option><option value="19:00">7:00 م</option><option value="19:30">7:30 م</option><option value="20:00">8:00 م</option><option value="20:30">8:30 م</option><option value="21:00">9:00 م</option><option value="21:30">9:30 م</option></select></div>
           <div class="fgm-field fgm-wide"><label for="fgm-preferred">الوقت المفضل للتواصل أو الزيارة (اختياري)</label><input id="fgm-preferred" name="preferred" maxlength="120" placeholder="مثال: يوم الخميس بعد الساعة 5 مساءً" aria-describedby="fgm-preferred-help fgm-preferred-error"><span id="fgm-preferred-help" class="fgm-help">الوقت ده تفضيل منك، والموعد بيتأكد بعد التواصل.</span><span id="fgm-preferred-error" class="fgm-error" hidden></span></div>
         </div>
         <div class="fgm-actions"><button type="submit" class="fgm-button">جهّز رسالة طلب الصيانة</button><a href="tel:01013283466" class="fgm-button fgm-call">اتصل بالصيانة</a></div>
@@ -223,6 +225,24 @@
       field.addEventListener('input', clearField);
       field.addEventListener('change', clearField);
     });
+
+    const preferredTime = document.getElementById('fgm-preferred-time');
+    const preferredQuick = document.getElementById('fgm-preferred-quick');
+    const preferredText = document.getElementById('fgm-preferred');
+    const applyPreferredTime = value => {
+      if (!value) return;
+      const parts = value.split(':');
+      const hours = Number(parts[0]);
+      const minutes = Number(parts[1] || 0);
+      if (!Number.isFinite(hours)) return;
+      const suffix = hours < 12 ? 'ص' : 'م';
+      const label = (hours % 12 || 12) + ':' + String(minutes).padStart(2, '0') + ' ' + suffix;
+      preferredText.value = label;
+      preferredTime.value = value;
+      preferredText.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    preferredTime.addEventListener('change', () => applyPreferredTime(preferredTime.value));
+    preferredQuick.addEventListener('change', () => applyPreferredTime(preferredQuick.value));
     form.addEventListener('submit', event => {
       event.preventDefault();
       clearPreview();
