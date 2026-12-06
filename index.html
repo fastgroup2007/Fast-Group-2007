@@ -1299,14 +1299,48 @@
               <input id="crmJobCustomType" type="text" placeholder="نوع شغل مخصص لو القائمة مش مناسبة" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
               <div class="grid md:grid-cols-2 gap-3">
                 <label>موعد الشغل المطلوب<input id="crmJobDueDate" type="date" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></label>
-                <select id="crmJobStatus" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
+                <label>وقت الشغل<input id="crmJobDueTime" type="time" step="900" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"><small class="block text-xs text-slate-500 mt-1">اختار الوقت من الساعة، أو من القائمة السريعة تحت.</small></label>
+              </div>
+              <label>وقت سريع (نص ساعة)<select id="crmJobDueTimeQuick" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none" onchange="if(this.value)document.getElementById('crmJobDueTime').value=this.value;">
+                <option value="">بدون اختيار سريع</option>
+                    <option value="07:00">7:00 ص</option>
+                    <option value="07:30">7:30 ص</option>
+                    <option value="08:00">8:00 ص</option>
+                    <option value="08:30">8:30 ص</option>
+                    <option value="09:00">9:00 ص</option>
+                    <option value="09:30">9:30 ص</option>
+                    <option value="10:00">10:00 ص</option>
+                    <option value="10:30">10:30 ص</option>
+                    <option value="11:00">11:00 ص</option>
+                    <option value="11:30">11:30 ص</option>
+                    <option value="12:00">12:00 م</option>
+                    <option value="12:30">12:30 م</option>
+                    <option value="13:00">1:00 م</option>
+                    <option value="13:30">1:30 م</option>
+                    <option value="14:00">2:00 م</option>
+                    <option value="14:30">2:30 م</option>
+                    <option value="15:00">3:00 م</option>
+                    <option value="15:30">3:30 م</option>
+                    <option value="16:00">4:00 م</option>
+                    <option value="16:30">4:30 م</option>
+                    <option value="17:00">5:00 م</option>
+                    <option value="17:30">5:30 م</option>
+                    <option value="18:00">6:00 م</option>
+                    <option value="18:30">6:30 م</option>
+                    <option value="19:00">7:00 م</option>
+                    <option value="19:30">7:30 م</option>
+                    <option value="20:00">8:00 م</option>
+                    <option value="20:30">8:30 م</option>
+                    <option value="21:00">9:00 م</option>
+                    <option value="21:30">9:30 م</option>
+              </select></label>
+              <label>حالة الشغل<select id="crmJobStatus" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                   <option value="مطلوب">مطلوب</option>
                   <option value="جاري التنفيذ">جاري التنفيذ</option>
                   <option value="تم التنفيذ">تم التنفيذ</option>
                   <option value="يحتاج متابعة">يحتاج متابعة</option>
                   <option value="ملغي">ملغي</option>
-                </select>
-              </div>
+                </select></label>
               <label class="fg-upgrade">تاريخ الزيارة / التنفيذ الفعلي (عند اختيار تم التنفيذ)<input id="crmJobVisitDate" type="date"><small>للشغل القديم اختار يوم التنفيذ؛ لو فارغ يُسجل يوم التنفيذ الحالي.</small></label>
               <textarea id="crmJobDescription" rows="3" placeholder="تفاصيل المطلوب من الفريق" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none resize-none"></textarea>
               <textarea id="crmJobReport" rows="3" placeholder="تقرير الفني: عمل إيه عند العميل؟" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none resize-none"></textarea>
@@ -4186,7 +4220,7 @@ function renderCustomerProfile(){
   const customerExpenses = relatedExpenses.reduce((sum, expense) => sum + moneyValue(expense.amount), 0);
   const customerNet = customerRevenue - customerJobCosts - customerExpenses;
   const timeline = [
-    ...jobs.map(j => ({ date: j.status === 'تم التنفيذ' ? actualVisitDate(j) : j.dueDate, title: `${j.type}: ${j.title}`, meta: `${j.status === 'تم التنفيذ' ? 'تاريخ التنفيذ' : 'الموعد المطلوب'} | ${crmTeamNames(j).join('، ')} | ${j.status} | إيراد ${formatMoney(jobRevenue(j))} | صافي ${formatMoney(jobNetProfit(j))}`, text: j.report || j.description || '-', assets:[j.beforePhoto && {asset:j.beforePhoto,label:'قبل'},j.afterPhoto && {asset:j.afterPhoto,label:'بعد'},j.devicePhotos && {asset:j.devicePhotos,label:'الجهاز / الاستيكر'}].filter(Boolean) })),
+    ...jobs.map(j => ({ date: j.status === 'تم التنفيذ' ? actualVisitDate(j) : j.dueDate, title: `${j.type}: ${j.title}`, meta: `${j.status === 'تم التنفيذ' ? 'تاريخ التنفيذ' : 'الموعد المطلوب'}${j.status === 'تم التنفيذ' ? '' : (j.dueTime ? ' الساعة ' + j.dueTime : '')} | ${crmTeamNames(j).join('، ')} | ${j.status} | إيراد ${formatMoney(jobRevenue(j))} | صافي ${formatMoney(jobNetProfit(j))}`, text: j.report || j.description || '-', assets:[j.beforePhoto && {asset:j.beforePhoto,label:'قبل'},j.afterPhoto && {asset:j.afterPhoto,label:'بعد'},j.devicePhotos && {asset:j.devicePhotos,label:'الجهاز / الاستيكر'}].filter(Boolean) })),
     ...purchases.map(p => ({ date: p.date, title: `شراء: ${p.item}`, meta: `${p.quantity || 1} قطعة | بيع ${formatMoney(p.amount)} | مكسب حالي ${formatMoney(p.currentProfit)} | آخر السنة ${formatMoney(p.yearEndProfit)} | ${p.payment}`, text: p.warranty || '-', asset:p.photo })),
     ...relatedExpenses.map(expense => ({ date: expenseAccountingDate(expense), title: `مصروف: ${expense.title}`, meta: `${expense.category || 'أخرى'} | ${formatMoney(expense.amount)}`, text: expense.notes || '-' })),
     ...(c.notes ? [{ date: c.updatedAt, title: 'ملاحظات داخلية', meta: c.status, text: c.notes }] : [])
@@ -4427,7 +4461,7 @@ function addJobLine(line = {}){
 }
 
 function resetJobForm(){
-  ['crmJobVisitDate','crmJobId','crmJobTitle','crmJobCustomType','crmJobDescription','crmJobReport','crmJobRevenue','crmJobMaterialCost','crmJobLaborCost','crmJobOtherCost'].forEach(id => {
+  ['crmJobVisitDate','crmJobDueTime','crmJobDueTimeQuick','crmJobId','crmJobTitle','crmJobCustomType','crmJobDescription','crmJobReport','crmJobRevenue','crmJobMaterialCost','crmJobLaborCost','crmJobOtherCost'].forEach(id => {
     const el = document.getElementById(id);
     if(el) el.value = '';
   });
@@ -4458,6 +4492,8 @@ function fillJobForm(id){
   document.getElementById('crmJobTitle').value = j.title || '';
   setSelectOrCustom('crmJobType', 'crmJobCustomType', j.type || 'معاينة', 'معاينة');
   document.getElementById('crmJobDueDate').value = j.dueDate || '';
+  document.getElementById('crmJobDueTime').value = j.dueTime || '';
+  document.getElementById('crmJobDueTimeQuick').value = j.dueTime || '';
   document.getElementById('crmJobVisitDate').value = actualVisitDate(j);
   document.getElementById('crmJobStatus').value = j.status || 'مطلوب';
   document.getElementById('crmJobDescription').value = j.description || '';
@@ -4530,6 +4566,7 @@ async function saveJob(){
     title: document.getElementById('crmJobTitle').value.trim(),
     type: customOrSelect('crmJobType', 'crmJobCustomType'),
     dueDate: document.getElementById('crmJobDueDate').value,
+    dueTime: document.getElementById('crmJobDueTime').value || '',
     status,
     visitDate: status === 'تم التنفيذ' ? (document.getElementById('crmJobVisitDate').value || actualVisitDate(existing || {}) || crmDate()) : '',
     description: document.getElementById('crmJobDescription').value.trim(),
@@ -4617,14 +4654,14 @@ function renderJobs(){
         <div class="flex flex-wrap gap-2 mb-3">${crmPill(`${group.jobs.length} شغلانة`)}${crmPill(`${done} منفذ`, done ? 'تم التنفيذ' : '')}${latestJob ? crmPill(latestJob.status) : ''}</div>
         <div class="font-black text-xl">${escapeHtml(customer?.name || 'عميل غير محدد')}</div>
         <div class="text-sm text-slate-500 mt-1" dir="ltr">${escapeHtml(customer?.phone || '-')}</div>
-        <div class="text-sm text-slate-500 mt-1">آخر شغل: ${escapeHtml(latestJob?.title || '-')} | ${escapeHtml(latestJob?.dueDate || '-')}</div>
+        <div class="text-sm text-slate-500 mt-1">آخر شغل: ${escapeHtml(latestJob?.title || '-')} | ${escapeHtml(latestJob?.dueDate || '-')}${latestJob?.dueTime ? ' الساعة ' + escapeHtml(latestJob.dueTime) : ''}</div>
         <div class="grid grid-cols-3 gap-2 mt-3 text-center">
           <div class="rounded-xl bg-white dark:bg-slate-950 p-2"><div class="text-[11px] text-slate-500">الإيراد</div><div class="font-black text-sm">${formatMoney(revenue)}</div></div>
           <div class="rounded-xl bg-white dark:bg-slate-950 p-2"><div class="text-[11px] text-slate-500">التكلفة</div><div class="font-black text-sm">${formatMoney(directCost + linkedExpense)}</div></div>
           <div class="rounded-xl bg-white dark:bg-slate-950 p-2"><div class="text-[11px] text-slate-500">الصافي</div><div class="font-black text-sm ${profitClass(net)}">${formatMoney(net)}</div></div>
         </div>
         <div class="grid gap-2 mt-3">
-          ${group.jobs.slice(0, 4).map(job => `<button onclick="fillJobForm('${escapeJs(job.id)}')" class="text-right rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm"><span class="font-black">${escapeHtml(job.title || '-')}</span><span class="text-slate-500"> | ${escapeHtml(job.status || '-')} | ${formatMoney(jobRevenue(job))}</span></button>`).join('')}
+          ${group.jobs.slice(0, 4).map(job => `<button onclick="fillJobForm('${escapeJs(job.id)}')" class="text-right rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm"><span class="font-black">${escapeHtml(job.title || '-')}</span><span class="text-slate-500"> | ${escapeHtml(job.status || '-')} | ${escapeHtml(job.dueDate || '-')}${job.dueTime ? ' الساعة ' + escapeHtml(job.dueTime) : ''} | ${formatMoney(jobRevenue(job))}</span></button>`).join('')}
           ${group.jobs.length > 4 ? `<div class="text-xs text-slate-500 px-1">+ ${group.jobs.length - 4} شغلانة أخرى داخل ملف العميل</div>` : ''}
         </div>
         <div class="flex flex-wrap gap-2 mt-4">
