@@ -1,0 +1,103 @@
+/* Fast Group — phone layout pass.
+   Every rule here sits inside a max-width query, so the desktop layout at 1024px and wider is untouched. */
+@media (max-width:1023px){
+  /* ---------- admin shell ---------- */
+  #adminPanel{padding:0}
+  #adminPanel > div{border:0;border-radius:0;max-width:none}
+  #adminPanel .mobile-stack{position:relative;padding:9px 12px;gap:8px;align-items:flex-start}
+  #adminPanel .mobile-stack > div:first-child > div:first-child{font-size:17px;line-height:1.2}
+  #adminPanel .mobile-stack > div:first-child > div:last-child{font-size:11px;line-height:1.4;margin-top:2px}
+  #adminPanel .mobile-toolbar{gap:6px;flex-wrap:wrap;width:100%;overflow:visible;margin-top:8px}
+  #adminPanel .mobile-toolbar button{flex:1 1 calc(33.33% - 6px);min-width:0;min-height:36px;padding:7px 6px;font-size:11px;line-height:1.15;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #adminPanel .admin-share-bar{padding:7px 12px;gap:6px;font-size:11px;align-items:center}
+  #adminPanel .admin-share-bar label{display:none}
+  #adminPanel .admin-share-bar input{flex:1 1 100%;order:-1;min-width:0;max-width:none;font-size:11px;padding:6px 8px}
+  #adminPanel .admin-share-bar button{padding:6px 10px;font-size:11px;border-radius:8px}
+  #adminPanel #syncStatus{flex:1 1 100%;font-size:10px;line-height:1.4}
+  /* tools stay behind one tap so the screens start high on the page */
+  #adminPanel .fg-tools-toggle{display:none}
+  #adminPanel > div:not(:has(.fg-tools-toggle:checked)) .mobile-toolbar,
+  #adminPanel > div:not(:has(.fg-tools-toggle:checked)) .admin-share-bar{display:none}
+  #adminPanel .fg-tools-label{position:absolute;inset-inline-end:12px;top:9px;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:6px 10px;border-radius:10px;border:1px solid #cbd5e1;font-size:11px;font-weight:800;color:#0f172a;background:#f8fafc}
+  .dark #adminPanel .fg-tools-label{color:#e2e8f0;background:#0f172a;border-color:#334155}
+  #adminPanel .fg-tools-toggle:checked ~ .mobile-stack .fg-tools-label,
+  #adminPanel > div:has(.fg-tools-toggle:checked) .fg-tools-label{background:#0d85e6;border-color:#0d85e6;color:#fff}
+
+  /* tabs: one swipeable strip instead of a wrapped wall of buttons */
+  #adminPanel .fg-admin-tabs{padding:6px 8px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #adminPanel .fg-admin-tabs::-webkit-scrollbar{display:none}
+  #adminPanel .fg-admin-tabs > div{flex-wrap:nowrap;min-width:max-content;gap:6px;padding-bottom:6px}
+  #adminPanel .admin-view-tab{min-height:32px;padding:6px 11px!important;font-size:11.5px!important;line-height:1.2;border-radius:999px!important;white-space:nowrap}
+
+  /* ---------- views ---------- */
+  #adminPanel .admin-view{padding:10px!important}
+  #adminProductsView:not(.hidden){display:block!important;overflow-y:auto!important}
+  #adminProductsView:not(.hidden) > div{overflow:visible!important;padding:10px!important}
+  #adminPanel .admin-view h2,#adminPanel .fg-upgrade h2{font-size:1.15rem;line-height:1.35;margin-bottom:8px}
+  #adminPanel .admin-view p{font-size:12.5px;line-height:1.65;margin:6px 0}
+  #adminPanel .admin-view [class*="rounded-[1.5rem]"]{border-radius:14px!important;padding:12px!important}
+  #adminPanel .admin-view [class*="text-3xl"]{font-size:1.35rem;line-height:1.2}
+  #adminPanel .admin-view [class*="text-2xl"]{font-size:1.15rem}
+  #adminPanel .admin-view [class*="text-xl"]{font-size:1rem}
+  #adminPanel .admin-view [class*="gap-5"]{gap:10px}
+  #adminPanel .admin-view [class*="mb-5"]{margin-bottom:10px}
+  #adminPanel .admin-view button:not(.absolute){min-height:40px;font-size:13px}
+  #adminPanel .admin-view .rounded-xl.absolute{min-height:0}
+
+  /* form controls: phone-sized instead of desktop-sized (16px keeps iOS from zooming) */
+  #adminPanel .admin-view input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  #adminPanel .admin-view select,
+  #adminPanel .admin-view textarea,
+  #adminPanel .admin-share-bar input{min-height:44px;padding:9px 12px;border-radius:12px;font-size:16px;box-sizing:border-box}
+  #adminPanel .admin-view textarea{min-height:70px;padding-top:9px}
+  #adminPanel .admin-view .fg-pct input{padding-inline-end:32px}
+  #adminPanel .admin-view label{font-size:12.5px;line-height:1.5}
+  #adminPanel .fg-filters,#adminPanel .fg-receipt-form{grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}
+  #adminPanel .fg-receipt-form{max-width:none;padding:12px;border-radius:14px}
+  #adminPanel .fg-records{gap:10px}
+  #adminPanel .fg-record{padding:12px;border-radius:12px}
+  #adminPanel .fg-record h3{font-size:1rem}
+  #adminPanel .fg-actions{gap:6px}
+  #adminPanel .fg-actions button{flex:1 1 45%}
+  #adminPanel .fg-upgrade button{padding:8px 12px;min-height:40px}
+
+  /* card lists: one card per row, tighter */
+  #crmCustomersList,#crmJobsList,#inventoryItemsList,#saleList{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #inventoryItemsList > div,#crmJobsList > div,#crmCustomersList > div{border-radius:14px!important}
+  /* the wide two-pane wrappers stack; inner stat rows stay two-up */
+  #adminPanel .admin-view > div[class*="xl:grid-cols-"]{grid-template-columns:minmax(0,1fr)!important}
+  #adminPanel .admin-view div[class*="lg:grid-cols-["]{grid-template-columns:minmax(0,1fr)!important}
+  #adminPanel #adminInventoryView > div[class*="xl:grid-cols-4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #adminPanel #adminInventoryView > div[class*="xl:grid-cols-4"] > div{padding:10px!important}
+  #adminPanel #crmCustomerProfile > div[class*="md:grid-cols-2"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #adminPanel #crmCustomerProfile > div[class*="md:grid-cols-2"] > div{padding:10px!important}
+  #crmCustomerProfile div[class*="lg:grid-cols-["]{grid-template-columns:minmax(0,1fr)!important}
+  #adminPanel .admin-view div[class*="md:grid-cols-2"][class*="gap-3"]{gap:8px!important}
+
+  /* sale screen */
+  #adminPanel .fg-sale-buyer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #adminPanel .fg-sale-buyer button{min-height:44px;padding:8px 4px;font-size:12.5px;border-radius:10px}
+  #adminPanel .fg-sale-newcustomer,#adminPanel .fg-sale-light{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}
+  #adminPanel #saleCustomerResults button{padding:10px 12px!important;min-height:44px}
+  #adminPanel .fg-sale-result{padding:10px 12px;font-size:13px}
+}
+
+@media (max-width:767px){
+  #adminPanel .mobile-stack{padding:8px 10px}
+  #adminPanel .mobile-stack > div:first-child > div:last-child{display:none}
+  #adminPanel .mobile-toolbar button{flex:1 1 calc(25% - 6px);font-size:10.5px;padding:6px 4px}
+  #adminPanel .admin-view{padding:9px!important}
+  #adminPanel .admin-view [class*="rounded-[1.5rem]"]{padding:11px!important}
+}
+
+@media (max-width:430px){
+  #adminPanel .mobile-toolbar button{flex:1 1 calc(33.33% - 6px)}
+  #adminPanel .admin-view h2,#adminPanel .fg-upgrade h2{font-size:1.05rem}
+  #adminPanel .admin-view p{font-size:12px}
+}
+
+@media (max-width:380px){
+  #adminPanel .admin-view{padding:8px!important}
+  #adminPanel .mobile-toolbar button{flex:1 1 calc(50% - 6px)}
+  #adminPanel .fg-sale-buyer{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

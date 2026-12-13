@@ -53,7 +53,7 @@ const legacyLoadCrmData=loadCrmData;
 loadCrmData=function(){
   legacyLoadCrmData();
   if(durableCrm) crmData=normalizeCrmData(durableCrm);
-  selectedCrmCustomerId=crmData.customers[0]?.id||null;
+  selectedCrmCustomerId=crmData.customers.some(c=>c.id===selectedCrmCustomerId)?selectedCrmCustomerId:null;
   selectedCrmTechId=crmData.technicians[0]?.id||null;
 };
 const PRIVATE_CRM_FIELDS={customers:['idCard','taxInvoice','idCards','taxInvoices'],jobs:['beforePhoto','afterPhoto','beforePhotos','afterPhotos','devicePhotos'],purchases:['photo','photos'],receipts:['photos']};

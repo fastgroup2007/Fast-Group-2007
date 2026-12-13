@@ -1,3 +1,28 @@
 .fg-upgrade h2{font-size:1.6rem;font-weight:900;margin-bottom:12px}.fg-upgrade p{margin:8px 0;line-height:1.8}.fg-upgrade input,.fg-upgrade select,.fg-upgrade textarea{display:block;width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid #94a3b8;border-radius:12px;background:transparent;color:inherit;font:inherit}.fg-upgrade label{display:block;min-width:0;font-weight:700}.fg-upgrade button,.fg-record button{padding:10px 16px;min-height:44px;border-radius:12px;background:#e2e8f0;color:#0f172a;font-weight:800}.fg-upgrade button:disabled{opacity:.6}.fg-upgrade .fg-primary,.fg-record .fg-primary{background:#047857;color:white}.fg-filters,.fg-receipt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.fg-receipt-form{max-width:850px;border:1px solid #94a3b8;padding:18px;border-radius:18px}.fg-records{display:grid;gap:14px}.fg-record{padding:18px;border:1px solid #94a3b8;border-radius:16px;overflow-wrap:anywhere}.fg-record h3{font-size:1.15rem;font-weight:900}.fg-record p{margin:8px 0}.fg-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fg-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.fg-backup{font-size:12px;line-height:1.7}.attachment-count{display:block;font-size:12px;color:#0284c7}.fg-upgrade small{display:block;padding:8px 0}.fg-upgrade option{background:#fff;color:#0f172a}@media(max-width:600px){.fg-filters,.fg-receipt-form{grid-template-columns:1fr}.fg-record{padding:14px}.fg-actions button{flex:1}.fg-upgrade input,.fg-upgrade select,.fg-upgrade textarea{font-size:16px}}
 
 [aria-invalid="true"]{outline:2px solid #dc2626!important;outline-offset:2px}
+
+/* أدوات اللوحة على الموبايل بس — مخفية على الديسكتوب */
+.fg-tools-toggle,.fg-tools-label{display:none}
+/* نسبة المكسب: علامة % جوه الخانة جنب الرقم */
+.fg-pct{position:relative;display:block}
+.fg-pct input{width:100%;padding-inline-end:34px;box-sizing:border-box}
+.fg-pct::after{content:"%";position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);font-weight:900;font-size:15px;color:#334155;pointer-events:none}
+.dark .fg-pct::after{color:#e2e8f0}
+/* نتيجة البيع: مكسب أخضر، خسارة أحمر */
+.fg-sale-result{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:12px;font-weight:900;border:1px solid transparent}
+.fg-sale-result.fg-profit{color:#047857;background:#ecfdf5;border-color:#6ee7b7}
+.fg-sale-result.fg-loss{color:#b91c1c;background:#fef2f2;border-color:#fca5a5}
+.fg-sale-result.fg-even{color:#334155;background:#f1f5f9;border-color:#cbd5e1}
+.dark .fg-sale-result.fg-profit{color:#6ee7b7;background:#052e21;border-color:#065f46}
+.dark .fg-sale-result.fg-loss{color:#fca5a5;background:#3b0a0a;border-color:#7f1d1d}
+.dark .fg-sale-result.fg-even{color:#cbd5e1;background:#0f172a;border-color:#334155}
+/* أوضاع المشتري التلاتة */
+.fg-sale-buyer{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.fg-sale-buyer button{flex:1 1 30%;min-height:44px}
+.fg-sale-buyer button.fg-primary{background:#047857;color:#fff}
+.fg-sale-newcustomer,.fg-sale-light{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:1px dashed #94a3b8;border-radius:14px;padding:12px}
+.fg-sale-newcustomer[hidden],.fg-sale-light[hidden]{display:none!important}
+.fg-sale-note{grid-column:1/-1;margin:0;font-size:12px;color:#475569}
+.dark .fg-sale-note{color:#94a3b8}
+.fg-sale-file input{padding:8px;border:1px dashed #94a3b8;border-radius:10px;font-size:12px}

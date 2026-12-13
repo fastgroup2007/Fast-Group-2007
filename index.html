@@ -1054,6 +1054,8 @@
           <button onclick="adminLogout()" class="rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-2 font-black text-sm">خروج</button>
           <button onclick="closeAdminPanel()" class="rounded-xl bg-slate-100 dark:bg-slate-900 px-4 py-2 font-black text-sm">إغلاق</button>
         </div>
+        <input type="checkbox" id="fgAdminToolsToggle" class="fg-tools-toggle" aria-label="إظهار أدوات اللوحة">
+        <label for="fgAdminToolsToggle" class="fg-tools-label">الأوامر</label>
       </div>
       <div class="admin-share-bar">
         <label for="reviewsShareLink">رابط التقييمات</label>
@@ -1064,7 +1066,7 @@
       </div>
       <input id="importProductsInput" type="file" accept=".json,application/json" class="hidden" onchange="importProductsFile(event)">
 
-      <div class="px-3 md:px-5 pt-3 md:pt-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-x-auto mobile-scroll">
+      <div class="fg-admin-tabs px-3 md:px-5 pt-3 md:pt-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 overflow-x-auto mobile-scroll">
         <div class="flex md:flex-wrap gap-2 min-w-max md:min-w-0">
           <button onclick="switchAdminView('products')" data-admin-view-tab="products" class="admin-view-tab rounded-2xl bg-brand-600 text-white px-4 py-2 font-black text-sm">المنتجات</button>
           <button onclick="switchAdminView('customers')" data-admin-view-tab="customers" class="admin-view-tab rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2 font-black text-sm">العملاء وسجل العميل</button>
@@ -1930,7 +1932,7 @@ function applyCloudState(name, value, updatedAt = ''){
     } else if(name === 'crm'){
       crmData = normalizeCrmData(mergeLocalPrivateAssets(value));
       localStorage.setItem(STORAGE_KEYS.crm, JSON.stringify(crmData));
-      selectedCrmCustomerId = crmData.customers[0]?.id || null;
+      selectedCrmCustomerId = crmData.customers.some(c => c.id === selectedCrmCustomerId) ? selectedCrmCustomerId : null;
       selectedCrmTechId = crmData.technicians[0]?.id || null;
       try { renderCrm(); } catch {}
     } else if(name === 'reviews'){
@@ -2483,7 +2485,7 @@ function loadCrmData(){
     try { crmData = normalizeCrmData(JSON.parse(raw)); }
     catch { crmData = emptyCrmData(); }
   }
-  selectedCrmCustomerId = crmData.customers[0]?.id || null;
+  selectedCrmCustomerId = null;
   selectedCrmTechId = crmData.technicians[0]?.id || null;
 }
 
@@ -4251,8 +4253,9 @@ function renderCustomers(){
   const list = sortCustomers(matches, crmData.jobs.filter(canAccessJobRecord), document.getElementById('crmCustomerSort')?.value || 'name');
   const countEl = document.getElementById('crmCustomerSearchCount');
   if(countEl){
-    countEl.textContent = !crmData.customers.length ? ''
+    const base = !crmData.customers.length ? ''
       : q ? `${matches.length} عميل مطابق` : `${matches.length} عميل`;
+    countEl.textContent = base && !selectedCrmCustomerId ? `${base} — اضغط على أي عميل يفتح سجله` : base;
   }
   if(!list.length){
     container.innerHTML = `<div class="md:col-span-2 xl:col-span-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-500">${crmData.customers.length ? 'مفيش عميل مطابق للبحث.' : 'لا يوجد عملاء مسجلين.'}</div>`;
@@ -4501,9 +4504,11 @@ function renderCustomerProfile(){
   if(!el) return;
   const c = crmCustomerById(selectedCrmCustomerId);
   if(!c){
-    el.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-500 grid gap-3 justify-items-center"><div>اختار عميل من القائمة لعرض سجله، أو سجل عميل جديد.</div><button type="button" onclick="startNewCustomer()" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 font-black text-sm">تسجيل عميل جديد</button></div>`;
+    el.hidden = true;
+    el.innerHTML = '';
     return;
   }
+  el.hidden = false;
   const jobs = crmData.jobs.filter(j => j.customerId === c.id);
   const purchases = crmData.purchases.filter(p => p.customerId === c.id);
   const sales = (crmData.sales || []).filter(sale => sale.customerId === c.id && sale.status !== 'cancelled');
@@ -6061,6 +6066,7 @@ window.addEventListener('load', async () => {
 <script src="crm-upgrade.js"></script>
 <script src="crm-form-stability.js"></script>
 <link rel="stylesheet" href="crm-upgrade.css">
+<link rel="stylesheet" href="mobile.css">
 <script src="mobile-config.js"></script>
 <script src="catalog-data.js"></script>
 <script src="catalog-runtime.js"></script>
