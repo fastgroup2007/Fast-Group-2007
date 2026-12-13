@@ -4048,7 +4048,7 @@ function renderAdminProducts(){
 
 function switchAdminView(view){
   if(!requireAdminAccess(view)) return;
-  document.getElementById('adminPanel')?.classList.toggle('fg-products-flow', view === 'products');
+  document.getElementById('adminPanel')?.classList.toggle('fg-products-flow', view === 'products' || view === 'sales');
   document.querySelectorAll('[data-admin-view]').forEach(el => {
     el.classList.toggle('hidden', el.dataset.adminView !== view);
   });

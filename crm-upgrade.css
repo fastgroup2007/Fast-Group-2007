@@ -31,3 +31,10 @@
 .fg-sale-hint{margin:2px 0 6px;font-size:12px;font-weight:700;color:#0369a1;min-height:16px}
 .fg-sale-active{border-color:#0284c7!important;box-shadow:0 0 0 3px rgba(2,132,199,.16);border-radius:14px}
 .fg-sale-active > .fg-pct input,.fg-sale-active > input{font-weight:900}
+
+/* صادرات الأجهزة: the self-typed percentage gets its own field right under the basis selector */
+.fg-sale-custompct{display:block;margin:6px 0 10px;padding:10px 12px;border:2px solid #0284c7;border-radius:16px;background:#f0f9ff;font-weight:900;color:#0c4a6e}
+.fg-sale-custompct[hidden]{display:none!important}
+.fg-sale-custompct .fg-pct-suffix{display:flex;align-items:center;gap:8px;margin-top:6px;background:#fff;border:1px solid #bae6fd;border-radius:12px;padding:4px 10px}
+.fg-sale-custompct .fg-pct-suffix input{flex:1 1 auto;min-width:0;border:0;outline:none;font-size:18px;font-weight:900;background:transparent;padding:6px 0}
+.fg-sale-custompct .fg-pct-suffix b{font-size:16px;color:#0369a1}

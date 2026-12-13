@@ -172,8 +172,10 @@
   #adminProductFormToggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;font-size:13px;border:0}
   /* the products screen must flow with the page on a phone: nothing pinned, nothing internally scrolled */
   #adminPanel.fg-products-flow > div{overflow-y:auto!important;height:100%!important}
-  #adminProductsView{display:block!important;flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important}
-  #adminProductsView > div{overflow:visible!important;height:auto!important;max-height:none!important}
+  #adminProductsView:not(.hidden){display:block!important;flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important}
+  #adminProductsView:not(.hidden) > div{overflow:visible!important;height:auto!important;max-height:none!important}
+  #adminPanel.fg-products-flow .admin-view:not(.hidden){flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important}
+  #adminPanel.fg-products-flow .admin-view:not(.hidden) > *{overflow:visible!important;height:auto!important;max-height:none!important}
   #adminProductForm{display:none}
   #adminProductsView.fg-form-open #adminProductForm{display:block;border-left:0;padding:10px 12px}
   #adminProductsView.fg-form-open #adminProductFormToggle{background:#0f172a}
