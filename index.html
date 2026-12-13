@@ -1268,16 +1268,42 @@
             <div class="grid gap-3">
               <input type="hidden" id="crmJobId">
               <div class="flex gap-2 items-stretch">
-                <select id="crmJobCustomer" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
+                <input id="crmJobCustomerSearch" type="search" autocomplete="off" placeholder="ابحث عن العميل بالاسم أو الرقم..." oninput="renderJobCustomerSearch()" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                 <button type="button" onclick="toggleJobNewCustomer()" class="rounded-2xl border-2 border-dashed border-brand-400 dark:border-brand-600 text-brand-600 dark:text-brand-400 px-4 font-black text-sm whitespace-nowrap hover:bg-brand-50 dark:hover:bg-brand-900/20 transition">+ عميل جديد</button>
               </div>
+              <select id="crmJobCustomer" class="hidden"></select>
+              <div id="crmJobCustomerSelected" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-2 text-sm"></div>
+              <div id="crmJobCustomerCount" class="text-xs text-slate-500"></div>
+              <div id="crmJobCustomerResults" class="grid gap-1 max-h-64 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-1"></div>
               <div id="crmJobNewCustomerBox" class="hidden grid gap-2 rounded-2xl border border-dashed border-brand-300 dark:border-brand-700 bg-brand-50/50 dark:bg-brand-900/10 p-3">
                 <div class="text-sm font-black text-brand-700 dark:text-brand-300">تسجيل عميل جديد من هنا، من غير ما تسيب الشغلانة</div>
-                <div class="grid md:grid-cols-3 gap-2">
+                <div class="text-xs text-slate-500">نفس بيانات شاشة تسجيل العميل بالكامل: الاسم، الرقم الأساسي والبديل، المنطقة، نوع العميل، العنوان التفصيلي، ارتباط العميل، بطاقة العميل، الفاتورة الضريبية، والملاحظات.</div>
+                <div class="grid md:grid-cols-2 gap-2">
                   <input id="crmJobNewCustomerName" type="text" placeholder="اسم العميل" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
-                  <input id="crmJobNewCustomerPhone" type="tel" placeholder="رقم الهاتف" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
-                  <input id="crmJobNewCustomerArea" type="text" placeholder="المنطقة (اختياري)" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <input id="crmJobNewCustomerPhone" type="tel" placeholder="رقم الهاتف الأساسي" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <input id="crmJobNewCustomerAltPhone" type="tel" placeholder="رقم بديل" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <input id="crmJobNewCustomerArea" type="text" placeholder="المنطقة / المدينة" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
                 </div>
+                <select id="crmJobNewCustomerStatus" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <option value="جديد">جديد</option>
+                  <option value="نشط">نشط</option>
+                  <option value="متابعة">متابعة</option>
+                  <option value="عميل مهم">عميل مهم</option>
+                  <option value="مديونية">مديونية</option>
+                </select>
+                <input id="crmJobNewCustomerAddress" type="text" placeholder="العنوان التفصيلي" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                <select id="crmJobNewCustomerParent" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                  <option value="">عميل مستقل (غير تابع لعميل آخر)</option>
+                </select>
+                <div class="grid md:grid-cols-2 gap-2">
+                  <label class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-sm font-bold cursor-pointer text-center">بطاقة العميل
+                    <input id="crmJobNewCustomerIdCard" type="file" accept="image/*,.pdf,application/pdf" multiple class="hidden">
+                  </label>
+                  <label class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-sm font-bold cursor-pointer text-center">فاتورة ضريبية
+                    <input id="crmJobNewCustomerTaxInvoice" type="file" accept="image/*,.pdf,application/pdf" multiple class="hidden">
+                  </label>
+                </div>
+                <textarea id="crmJobNewCustomerNotes" rows="3" placeholder="ملاحظات داخلية" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none resize-none"></textarea>
                 <button type="button" onclick="saveJobNewCustomer()" class="rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 font-black text-sm">حفظ العميل واختياره للشغلانة</button>
                 <div class="text-xs text-slate-500">أو املأ البيانات واضغط "حفظ الشغل" على طول، والعميل هيتسجل لوحده مع الشغلانة.</div>
               </div>
@@ -1489,6 +1515,8 @@
             <div class="grid gap-3">
               <input type="hidden" id="inventoryItemId">
               <input id="inventoryItemName" type="text" placeholder="اسم الصنف" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
+              <input id="inventoryItemOwner" type="text" list="inventoryOwnerOptions" placeholder="المالك — افتراضي فاست جروب (FG)" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
+              <datalist id="inventoryOwnerOptions"></datalist>
               <div class="grid grid-cols-2 gap-3">
                 <input id="inventoryItemQty" oninput="updateInventoryLineTotalPreview()" type="number" min="0" step="0.01" placeholder="العدد" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                 <input id="inventoryItemUnitPrice" oninput="updateInventoryLineTotalPreview()" type="number" min="0" step="0.01" placeholder="سعر الوحدة" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
@@ -1507,6 +1535,7 @@
                 <div class="font-black text-xl">الأصناف الحالية</div>
                 <div class="text-sm text-slate-500">كل صنف يظهر بعدده وسعر الوحدة والإجمالي.</div>
               </div>
+              <label class="fg-upgrade">المالك<select id="inventoryOwnerFilter" onchange="renderInventory()"><option value="all">كل الملاك</option></select></label>
               <label class="fg-upgrade">فلتر القدرة<select id="inventoryCapacityFilter" onchange="renderInventory()"><option value="all">كل القدرات — من الأقل للأعلى</option><option value="1.5">1.5 حصان — 12</option><option value="2.25">2.25 حصان — 18</option><option value="3">3 حصان — 24</option><option value="4">4 حصان — 30</option><option value="5">5 حصان — 36</option><option value="6">6 حصان — 48</option><option value="7.5">7.5 حصان — 60</option><option value="unknown">قدرة غير محددة</option></select></label>
               <input id="inventorySearch" oninput="renderInventory()" type="text" placeholder="بحث في المخزن..." class="w-full md:w-72 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
             </div>
@@ -2586,6 +2615,58 @@ function stockMoveUnitCost(move){
   return moneyValue(move?.unitCost || item?.unitPrice || item?.unitCost || item?.cost);
 }
 function stockMoveValue(move){ return stockMoveQty(move) * stockMoveUnitCost(move); }
+/* مالك المخزون: FG (فاست جروب) هو الافتراضي، وأي اسم جديد يتكتب في خانة المالك ويظهر في الفلتر لوحده. */
+const INVENTORY_OWNERS = ['FG', 'يعقوب'];
+function inventoryOwnerOptions(){
+  const names = INVENTORY_OWNERS.slice();
+  (crmData.inventory || []).forEach(item => {
+    const owner = String(item?.owner || '').trim();
+    if(owner && !names.some(name => name.toLowerCase() === owner.toLowerCase())) names.push(owner);
+  });
+  return names;
+}
+function normalizeInventoryOwner(value){
+  const typed = String(value || '').trim();
+  if(!typed) return '';
+  const known = inventoryOwnerOptions().find(owner => owner.toLowerCase() === typed.toLowerCase());
+  if(known) return known;
+  if(typed.toLowerCase() === 'fg') return 'FG';
+  return typed;
+}
+function inventoryOwner(item){
+  return String(item?.owner || '').trim() || 'FG';
+}
+function inventoryOwnerLabel(owner){
+  return owner === 'FG' ? 'فاست جروب (FG)' : owner;
+}
+function inventoryOwnerBadge(item){
+  const owner = inventoryOwner(item);
+  const tone = owner === 'FG' ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
+  return `<span class="rounded-full px-2 py-0.5 text-xs font-black ${tone}">${escapeHtml(inventoryOwnerLabel(owner))}</span>`;
+}
+function syncInventoryOwnerControls(){
+  const owners = inventoryOwnerOptions();
+  const signature = owners.join('|');
+  const list = document.getElementById('inventoryOwnerOptions');
+  if(list && list.dataset.signature !== signature){
+    list.dataset.signature = signature;
+    list.innerHTML = owners.map(owner => `<option value="${escapeHtml(owner)}">${escapeHtml(inventoryOwnerLabel(owner))}</option>`).join('');
+  }
+  const filter = document.getElementById('inventoryOwnerFilter');
+  if(filter && filter.dataset.signature !== signature){
+    const current = filter.value || 'all';
+    filter.dataset.signature = signature;
+    filter.innerHTML = '<option value="all">كل الملاك</option>' + owners.map(owner => `<option value="${escapeHtml(owner)}">${escapeHtml(inventoryOwnerLabel(owner))}</option>`).join('');
+    filter.value = [...filter.options].some(option => option.value === current) ? current : 'all';
+  }
+  const receiptOwner = document.getElementById('receiptOwner');
+  if(receiptOwner && receiptOwner.dataset.signature !== signature){
+    const current = receiptOwner.value || 'FG';
+    receiptOwner.dataset.signature = signature;
+    receiptOwner.innerHTML = owners.map(owner => `<option value="${escapeHtml(owner)}">${escapeHtml(inventoryOwnerLabel(owner))}</option>`).join('');
+    receiptOwner.value = owners.includes(current) ? current : 'FG';
+  }
+}
 function inventoryBalance(itemId){
   const item = inventoryItemById(itemId);
   if(!item) return 0;
@@ -4037,35 +4118,84 @@ function fillCustomerForm(id){
   document.getElementById('crmCustomerParent').value = c.parentCustomerId || '';
 }
 
-async function saveCustomer(){
-  if(!requireAdminAccess('customers')) return;
-  const id = document.getElementById('crmCustomerId').value || crmId('customer');
-  const existing = crmCustomerById(id);
+/* نفس حقول ومخرجات تسجيل العميل، مستخدمة من شاشة العملاء ومن الشغل المطلوب. */
+const customerFormFields = {
+  id: 'crmCustomerId', name: 'crmCustomerName', phone: 'crmCustomerPhone', altPhone: 'crmCustomerAltPhone',
+  area: 'crmCustomerArea', address: 'crmCustomerAddress', status: 'crmCustomerStatus',
+  parentCustomerId: 'crmCustomerParent', idCard: 'crmCustomerIdCard', taxInvoice: 'crmCustomerTaxInvoice', notes: 'crmCustomerNotes'
+};
+const jobCustomerFormFields = {
+  id: '', name: 'crmJobNewCustomerName', phone: 'crmJobNewCustomerPhone', altPhone: 'crmJobNewCustomerAltPhone',
+  area: 'crmJobNewCustomerArea', address: 'crmJobNewCustomerAddress', status: 'crmJobNewCustomerStatus',
+  parentCustomerId: 'crmJobNewCustomerParent', idCard: 'crmJobNewCustomerIdCard', taxInvoice: 'crmJobNewCustomerTaxInvoice', notes: 'crmJobNewCustomerNotes'
+};
+function customerFieldValue(fields, key){
+  const element = document.getElementById(fields[key] || '');
+  return element ? String(element.value || '').trim() : '';
+}
+function newCustomerRecord(values){
   const now = new Date().toISOString();
+  return {
+    id: values.id || crmId('customer'),
+    name: String(values.name || '').trim(),
+    phone: String(values.phone || '').trim(),
+    altPhone: String(values.altPhone || '').trim(),
+    area: String(values.area || '').trim(),
+    address: String(values.address || '').trim(),
+    status: values.status || 'جديد',
+    parentCustomerId: values.parentCustomerId || '',
+    idCard: values.idCard || null,
+    taxInvoice: values.taxInvoice || null,
+    notes: String(values.notes || '').trim(),
+    createdAt: values.createdAt || now,
+    updatedAt: now
+  };
+}
+async function customerFromForm(fields, existing){
   let idCard = existing?.idCard || null;
   let taxInvoice = existing?.taxInvoice || null;
   try{
-    idCard = await storedAssetsFromInput(document.getElementById('crmCustomerIdCard'), idCard);
-    taxInvoice = await storedAssetsFromInput(document.getElementById('crmCustomerTaxInvoice'), taxInvoice);
-  } catch(err){ toast(err.message || 'تعذر قراءة المرفق'); return; }
-  const customer = {
-    ...existing,
-    id,
-    name: document.getElementById('crmCustomerName').value.trim(),
-    phone: document.getElementById('crmCustomerPhone').value.trim(),
-    altPhone: document.getElementById('crmCustomerAltPhone').value.trim(),
-    area: document.getElementById('crmCustomerArea').value.trim(),
-    address: document.getElementById('crmCustomerAddress').value.trim(),
-    status: document.getElementById('crmCustomerStatus').value,
-    parentCustomerId: document.getElementById('crmCustomerParent').value || '',
+    const idCardInput = document.getElementById(fields.idCard);
+    const taxInput = document.getElementById(fields.taxInvoice);
+    if(idCardInput) idCard = await storedAssetsFromInput(idCardInput, idCard);
+    if(taxInput) taxInvoice = await storedAssetsFromInput(taxInput, taxInvoice);
+  } catch(err){ throw new Error(err.message || 'تعذر قراءة المرفق'); }
+  const record = newCustomerRecord({
+    id: existing?.id || crmId('customer'),
+    name: customerFieldValue(fields, 'name'),
+    phone: customerFieldValue(fields, 'phone'),
+    altPhone: customerFieldValue(fields, 'altPhone'),
+    area: customerFieldValue(fields, 'area'),
+    address: customerFieldValue(fields, 'address'),
+    status: customerFieldValue(fields, 'status'),
+    parentCustomerId: customerFieldValue(fields, 'parentCustomerId'),
     idCard,
     taxInvoice,
-    notes: document.getElementById('crmCustomerNotes').value.trim(),
-    createdAt: existing?.createdAt || now,
-    updatedAt: now
-  };
-  if(!customer.name){ toast(crmFieldError(document.getElementById('crmCustomerName'),'اكتب اسم العميل').message); return; }
-  if(!customer.phone){ toast(crmFieldError(document.getElementById('crmCustomerPhone'),'اكتب رقم هاتف العميل').message); return; }
+    notes: customerFieldValue(fields, 'notes'),
+    createdAt: existing?.createdAt
+  });
+  return { ...(existing || {}), ...record };
+}
+function customerFormError(customer, fields){
+  if(!customer.name) return crmFieldError(document.getElementById(fields.name),'اكتب اسم العميل');
+  if(!customer.phone) return crmFieldError(document.getElementById(fields.phone),'اكتب رقم هاتف العميل');
+  return null;
+}
+function storeCustomer(customer, existing){
+  if(existing){ crmData.customers = crmData.customers.map(x => x.id === customer.id ? customer : x); logAudit('تعديل عميل', `${customer.name} — ${customer.phone}`); }
+  else { crmData.customers.unshift(customer); logAudit('إضافة عميل', `${customer.name} — ${customer.phone}`); }
+  return customer;
+}
+async function saveCustomer(){
+  if(!requireAdminAccess('customers')) return;
+  const existingId = document.getElementById('crmCustomerId').value || '';
+  const existing = existingId ? crmCustomerById(existingId) : null;
+  const id = existingId || crmId('customer');
+  let customer;
+  try { customer = await customerFromForm(customerFormFields, { ...(existing || {}), id }); }
+  catch(err){ toast(err.message || 'تعذر قراءة المرفق'); return; }
+  const invalid = customerFormError(customer, customerFormFields);
+  if(invalid){ toast(invalid.message); return; }
   let priorJobs;
   try { priorJobs = await collectPriorJobs(id); } catch(err){ toast(err.message); return; }
   if(existing){ crmData.customers = crmData.customers.map(x => x.id === id ? customer : x); logAudit('تعديل عميل', `${customer.name} — ${customer.phone}`); }
@@ -4134,41 +4264,23 @@ function toggleJobNewCustomer(){
   box.classList.toggle('hidden');
   if(!box.classList.contains('hidden')) document.getElementById('crmJobNewCustomerName')?.focus();
 }
-function readJobNewCustomer(){
+function jobNewCustomerStarted(){
   const box = document.getElementById('crmJobNewCustomerBox');
-  if(!box || box.classList.contains('hidden')) return null;
-  const name = document.getElementById('crmJobNewCustomerName').value.trim();
-  if(!name) return null;
-  return {
-    name,
-    phone: document.getElementById('crmJobNewCustomerPhone').value.trim(),
-    area: document.getElementById('crmJobNewCustomerArea').value.trim()
-  };
+  if(!box || box.classList.contains('hidden')) return false;
+  return !!document.getElementById('crmJobNewCustomerName').value.trim();
 }
 function clearJobNewCustomer(){
-  ['crmJobNewCustomerName','crmJobNewCustomerPhone','crmJobNewCustomerArea'].forEach(fieldId => {
+  Object.values(jobCustomerFormFields).filter(Boolean).forEach(fieldId => {
     const el = document.getElementById(fieldId);
     if(el) el.value = '';
   });
+  const statusEl = document.getElementById('crmJobNewCustomerStatus');
+  if(statusEl) statusEl.value = 'جديد';
+  clearSelectedAssets('crmJobNewCustomerIdCard','crmJobNewCustomerTaxInvoice');
   document.getElementById('crmJobNewCustomerBox')?.classList.add('hidden');
 }
 function createQuickCustomer(name, phone, area){
-  const now = new Date().toISOString();
-  const customer = {
-    id: crmId('customer'),
-    name: String(name || '').trim(),
-    phone: String(phone || '').trim(),
-    altPhone: '',
-    area: String(area || '').trim(),
-    address: '',
-    status: 'جديد',
-    parentCustomerId: '',
-    idCard: null,
-    taxInvoice: null,
-    notes: '',
-    createdAt: now,
-    updatedAt: now
-  };
+  const customer = newCustomerRecord({ name, phone, area });
   crmData.customers.unshift(customer);
   logAudit('إضافة عميل', `${customer.name} — ${customer.phone}`);
   return customer;
@@ -4184,19 +4296,105 @@ function selectJobCustomer(id){
     sel.appendChild(opt);
   }
   sel.value = id;
+  renderJobCustomerSearch();
 }
 async function saveJobNewCustomer(){
   if(!requireAdminAccess('customers')) return;
-  const draft = readJobNewCustomer();
-  if(!draft){ toast(crmFieldError(document.getElementById('crmJobNewCustomerName'),'اكتب اسم العميل').message); return; }
-  if(!draft.phone){ toast(crmFieldError(document.getElementById('crmJobNewCustomerPhone'),'اكتب رقم هاتف العميل').message); return; }
-  const customer = createQuickCustomer(draft.name, draft.phone, draft.area);
+  if(!jobNewCustomerStarted()){ toast(crmFieldError(document.getElementById('crmJobNewCustomerName'),'اكتب اسم العميل').message); return; }
+  let customer;
+  try { customer = await customerFromForm(jobCustomerFormFields, { id: crmId('customer') }); }
+  catch(err){ toast(err.message || 'تعذر قراءة المرفق'); return; }
+  const invalid = customerFormError(customer, jobCustomerFormFields);
+  if(invalid){ toast(invalid.message); return; }
+  storeCustomer(customer, null);
   await saveCrmData();
   clearJobNewCustomer();
   renderCrm();
   selectJobCustomer(customer.id);
   toast('تم تسجيل العميل واختياره للشغلانة');
 }
+/* بحث العميل داخل الشغل المطلوب: حروف الاسم بالترتيب في أي مكان، أو جزء من رقم الهاتف. */
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+function normalizeCustomerSearch(value){
+  let text = String(value || '').toLowerCase();
+  text = text.replace(/[٠-٩]/g, d => String(arabicDigits.indexOf(d))).replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06f0));
+  text = text.replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '');
+  text = text.replace(/[أإآٱ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه');
+  return text.replace(/[^\p{L}\p{N}]+/gu, '');
+}
+function customerNameSearchScore(letters, name){
+  if(!letters) return 0;
+  if(name.includes(letters)) return 1;
+  let pos = 0;
+  for(const ch of letters){
+    pos = name.indexOf(ch, pos);
+    if(pos === -1) return 0;
+    pos += 1;
+  }
+  return 2;
+}
+function customerSearchScore(query, customer){
+  const text = normalizeCustomerSearch(query);
+  if(!text) return 1;
+  const digits = text.replace(/[^0-9]/g, '');
+  const letters = text.replace(/[0-9]/g, '');
+  const nameScore = letters ? customerNameSearchScore(letters, normalizeCustomerSearch(customer.name)) : 1;
+  if(!nameScore) return 0;
+  if(digits && !normalizeCustomerSearch(`${customer.phone || ''} ${customer.altPhone || ''}`).includes(digits)) return 0;
+  return nameScore;
+}
+function renderJobCustomerSelected(){
+  const box = document.getElementById('crmJobCustomerSelected');
+  if(!box) return;
+  const customer = crmCustomerById(document.getElementById('crmJobCustomer')?.value || '');
+  box.innerHTML = customer
+    ? `<span class="text-slate-500">العميل المختار للشغلانة:</span> <span class="font-black">${escapeHtml(customer.name)}</span> <span dir="ltr" class="text-slate-500">${escapeHtml(customer.phone || '')}</span>${customer.area ? ` <span class="text-slate-500">· ${escapeHtml(customer.area)}</span>` : ''}`
+    : '<span class="font-bold text-red-600 dark:text-red-400">اختار العميل من القائمة تحت</span>';
+}
+function renderJobCustomerSearch(){
+  const results = document.getElementById('crmJobCustomerResults');
+  if(!results) return;
+  const query = document.getElementById('crmJobCustomerSearch')?.value || '';
+  const selectedId = document.getElementById('crmJobCustomer')?.value || '';
+  const matches = [];
+  crmData.customers.forEach((customer, index) => {
+    const score = customerSearchScore(query, customer);
+    if(score) matches.push({ customer, score, index });
+  });
+  matches.sort((a, b) => a.score - b.score || a.index - b.index);
+  const shown = matches.slice(0, 120);
+  results.innerHTML = shown.length
+    ? shown.map(({ customer }) => `<button type="button" onclick="pickJobCustomer('${escapeJs(customer.id)}')" class="w-full rounded-xl px-3 py-2 text-right text-sm ${customer.id === selectedId ? 'bg-brand-100 font-black dark:bg-brand-900/40' : 'hover:bg-brand-50 dark:hover:bg-brand-900/20'}"><span class="font-black">${escapeHtml(customer.name)}</span> <span dir="ltr" class="text-slate-500">${escapeHtml(customer.phone || '')}</span>${customer.area ? ` <span class="text-slate-500">· ${escapeHtml(customer.area)}</span>` : ''}${customer.id === selectedId ? ' <span class="text-brand-700 dark:text-brand-300">✓</span>' : ''}</button>`).join('')
+    : `<div class="px-3 py-2 text-sm text-slate-500">${crmData.customers.length ? 'مفيش عميل مطابق للبحث.' : 'مفيش عملاء مسجلين — اضغط "+ عميل جديد".'}</div>`;
+  const count = document.getElementById('crmJobCustomerCount');
+  if(count){
+    count.textContent = !crmData.customers.length ? ''
+      : query.trim()
+        ? `${matches.length} عميل مطابق${matches.length > shown.length ? ` — معروض ${shown.length}، اكتب حروف أكتر` : ''}`
+        : `${matches.length} عميل — اكتب اسم أو رقم للتصفية`;
+  }
+  renderJobCustomerSelected();
+}
+function pickJobCustomer(id){
+  const search = document.getElementById('crmJobCustomerSearch');
+  if(search) search.value = '';
+  selectJobCustomer(id);
+}
+function syncJobCustomerPicker(){
+  const parentEl = document.getElementById('crmJobNewCustomerParent');
+  if(parentEl){
+    const current = parentEl.value;
+    parentEl.innerHTML = '<option value="">عميل مستقل (غير تابع لعميل آخر)</option>' + crmData.customers
+      .map(c => `<option value="${escapeHtml(c.id)}">تابع لـ: ${escapeHtml(c.name)} - ${escapeHtml(c.phone)}</option>`).join('');
+    if(Array.from(parentEl.options).some(option => option.value === current)) parentEl.value = current;
+  }
+  renderJobCustomerSearch();
+}
+const baseRenderCrmForJobPicker = renderCrm;
+renderCrm = function(){
+  baseRenderCrmForJobPicker();
+  syncJobCustomerPicker();
+};
 
 function renderCustomerProfile(){
   const el = document.getElementById('crmCustomerProfile');
@@ -4487,6 +4685,7 @@ function fillJobForm(id){
   switchAdminView('jobs');
   document.getElementById('crmJobId').value = j.id;
   document.getElementById('crmJobCustomer').value = j.customerId;
+  renderJobCustomerSearch();
   document.getElementById('crmJobProject').value = j.projectId || '';
   document.getElementById('crmJobTechnician').value = j.technicianId;
   document.getElementById('crmJobTitle').value = j.title || '';
@@ -4520,12 +4719,15 @@ function fillJobForm(id){
 
 async function saveJob(){
   if(!requireAdminAccess('jobs')) return;
-  const inlineCustomer = readJobNewCustomer();
-  if(inlineCustomer){
+  if(jobNewCustomerStarted()){
     if(!canAccessAdmin('customers')){ toast('ليس لديك صلاحية إضافة عميل جديد'); return; }
-    if(!inlineCustomer.phone){ toast(crmFieldError(document.getElementById('crmJobNewCustomerPhone'),'اكتب رقم هاتف العميل').message); return; }
-    const created = createQuickCustomer(inlineCustomer.name, inlineCustomer.phone, inlineCustomer.area);
-    selectJobCustomer(created.id);
+    let inlineCustomer;
+    try { inlineCustomer = await customerFromForm(jobCustomerFormFields, { id: crmId('customer') }); }
+    catch(err){ toast(err.message || 'تعذر قراءة المرفق'); return; }
+    const inlineError = customerFormError(inlineCustomer, jobCustomerFormFields);
+    if(inlineError){ toast(inlineError.message); return; }
+    storeCustomer(inlineCustomer, null);
+    selectJobCustomer(inlineCustomer.id);
     clearJobNewCustomer();
   }
   if(!crmData.customers.length){ toast('أضف عميل أولًا'); return; }
@@ -4584,7 +4786,7 @@ async function saveJob(){
     updatedAt: now,
     completedAt: status === 'تم التنفيذ' ? (existing?.completedAt || now) : ''
   };
-  if(!job.customerId){ toast(crmFieldError(document.getElementById('crmJobCustomer'),'اختار العميل للشغل').message); return; }
+  if(!job.customerId){ toast(crmFieldError(document.getElementById('crmJobCustomerSearch') || document.getElementById('crmJobCustomer'),'اختار العميل للشغل').message); return; }
   if(!job.title){ toast(crmFieldError(document.getElementById('crmJobTitle'),'اكتب عنوان الشغل').message); return; }
   if(job.status === 'تم التنفيذ' && !job.technicianId && !job.technicianName){ toast('حدد الفني قبل تسجيل الشغل كمنفذ'); return; }
   if(existing){ crmData.jobs = crmData.jobs.map(x => x.id === id ? job : x); logAudit('تعديل شغل', `${job.title} — ${crmCustomerById(job.customerId)?.name || '-'} | ${job.status}`); }
@@ -4875,7 +5077,7 @@ function updateInventoryLineTotalPreview(){
 }
 
 function resetInventoryItemForm(){
-  ['inventoryItemId','inventoryItemName','inventoryItemQty','inventoryItemUnitPrice'].forEach(id => {
+  ['inventoryItemId','inventoryItemName','inventoryItemOwner','inventoryItemQty','inventoryItemUnitPrice'].forEach(id => {
     const el = document.getElementById(id);
     if(el) el.value = '';
   });
@@ -4889,6 +5091,7 @@ function fillInventoryItemForm(id){
   document.getElementById('inventoryItemId').value = item.id;
   document.getElementById('inventoryItemName').value = item.name || '';
   document.getElementById('inventoryItemQty').value = inventoryBalance(item.id) || '';
+  document.getElementById('inventoryItemOwner').value = inventoryOwner(item);
   document.getElementById('inventoryItemUnitPrice').value = inventoryUnitPrice(item) || '';
   updateInventoryLineTotalPreview();
 }
@@ -4900,7 +5103,8 @@ async function saveInventoryItem(){
   const name = document.getElementById('inventoryItemName').value.trim();
   const qty = moneyValue(document.getElementById('inventoryItemQty').value);
   const unitPrice = inventoryPriceDraft ? discountedInventoryPrice(inventoryPriceDraft.dealerPrice, inventoryPriceDraft.priceRate) : moneyValue(document.getElementById('inventoryItemUnitPrice').value);
-  const storedQty = qty - (crmData.receipts || []).filter(r => r.itemId === id).length;
+  const receiptUnits = (crmData.receipts || []).filter(r => r.itemId === id).reduce((sum, r) => sum + moneyValue(r.quantity || 1), 0);
+  const storedQty = qty - receiptUnits;
   if(!name){ toast('اكتب اسم الصنف'); return; }
   if(qty < 0 || unitPrice < 0){ toast('العدد والسعر لا يمكن أن يكونا بالسالب'); return; }
   const now = new Date().toISOString();
@@ -4918,6 +5122,7 @@ async function saveInventoryItem(){
     unit: existing?.unit || 'قطعة',
     sku: existing?.sku || '',
     category: existing?.category || 'مخزن',
+    owner: normalizeInventoryOwner(document.getElementById('inventoryItemOwner')?.value) || inventoryOwner(existing),
     notes: existing?.notes || '',
     createdAt: existing?.createdAt || now,
     updatedAt: now
@@ -4976,9 +5181,12 @@ async function deleteStockMove(id){
 
 function renderInventory(){
   if(!canAccessAdmin('inventory')) return;
+  syncInventoryOwnerControls();
   const items = crmData.inventory || [];
   const q = document.getElementById('inventorySearch')?.value?.trim().toLowerCase() || '';
-  const filtered = filterInventoryCapacity(items, q, document.getElementById('inventoryCapacityFilter')?.value || 'all');
+  const ownerFilter = document.getElementById('inventoryOwnerFilter')?.value || 'all';
+  const filtered = filterInventoryCapacity(items, q, document.getElementById('inventoryCapacityFilter')?.value || 'all')
+    .filter(item => ownerFilter === 'all' || inventoryOwner(item) === ownerFilter);
   const totalValue = items.reduce((sum, item) => sum + inventoryItemValue(item), 0);
   const totalQty = items.reduce((sum, item) => sum + inventoryBalance(item.id), 0);
   const avgUnitPrice = totalQty > 0 ? totalValue / totalQty : 0;
@@ -5000,7 +5208,7 @@ function renderInventory(){
     const total = qty * price;
     return `
       <div class="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4">
-        <div class="font-black text-lg">${escapeHtml(item.name)}</div>
+        <div class="flex items-center gap-2 flex-wrap"><div class="font-black text-lg">${escapeHtml(item.name)}</div>${inventoryOwnerBadge(item)}</div>
         <div class="text-sm">${inventoryHorsepower(item) ? inventoryHorsepower(item) + ' حصان' : 'القدرة غير محددة'}</div>${inventoryPricingDetails(item)}
         <div class="grid grid-cols-3 gap-2 mt-3 text-sm">
           <div class="rounded-xl bg-white dark:bg-slate-950 p-3"><div class="text-xs text-slate-500">العدد</div><div class="font-black">${formatPrice(qty)}</div></div>

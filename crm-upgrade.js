@@ -125,7 +125,7 @@ applyCatalogChoice=function(input,product){
   if(input.id==='receiptModel'&&product){document.getElementById('receiptPrice').value=product.dealerPrice||0;}
 };
 
-installCrmView('receipts','وارد الأجهزة','inventory',`<h2>وارد الأجهزة</h2><p>سجّل كل جهاز وارد بالسيريال وتاريخ الاستلام. الحفظ يضيف جهازًا واحدًا لرصيد الصنف مرة واحدة.</p><form id="receiptForm" class="fg-receipt-form"><label>تاريخ الاستلام<input id="receiptDate" type="date" required></label><label>الصنف في المخزن<select id="receiptItem"><option value="">صنف جديد</option></select></label><label>اسم الجهاز / الموديل<input id="receiptModel" required></label><label>السيريال<input id="receiptSerial" required dir="ltr" autocomplete="off"></label><label>السعر التجاري للوحدة<input id="receiptPrice" type="number" min="0" step=".01" value="0" required></label><label>طريقة التسعير<select id="receiptRate">${priceOptions}</select></label><label>صور الجهاز / السيريال<input id="receiptPhotos" type="file" accept="image/*" multiple></label><button id="receiptReadSerial" type="button" onclick="readReceiptSerial()">قراءة السيريال من الصورة</button><p id="receiptOcrStatus" role="status">راجع السيريال والموديل قبل الحفظ.</p><label>ملاحظات<textarea id="receiptNotes"></textarea></label><button id="receiptSave" type="submit" class="fg-primary">حفظ الوارد وإضافته للمخزن</button></form>${rangeFields('receipts')}<div id="receiptList" class="fg-records"></div>`);
+installCrmView('receipts','وارد الأجهزة','inventory',`<h2>وارد الأجهزة</h2><p>اختار الموديل أو القدرة، حدد عدد الوحدات الواردة، والحفظ بيضيفها للمخزن على طول من غير خطوة تانية. السيريال اختياري — ولو كتبته بيخص وحدة واحدة من العدد.</p><form id="receiptForm" class="fg-receipt-form"><input type="hidden" id="receiptId"><label>تاريخ الاستلام<input id="receiptDate" type="date" required></label><label>الصنف في المخزن<select id="receiptItem"><option value="">صنف جديد</option></select></label><label>اسم الجهاز / الموديل<input id="receiptModel" required></label><label>عدد الوحدات الواردة<input id="receiptQuantity" type="number" min="1" step="1" value="1" required></label><label>السيريال (اختياري — لوحدة واحدة)<input id="receiptSerial" dir="ltr" autocomplete="off" placeholder="اتركه فاضي لو مش متاح"></label><label>المالك<select id="receiptOwner"></select></label><label>السعر التجاري للوحدة<input id="receiptPrice" type="number" min="0" step=".01" value="0" required></label><label>طريقة التسعير<select id="receiptRate">${priceOptions}</select></label><label>صور الجهاز / السيريال<input id="receiptPhotos" type="file" accept="image/*" multiple></label><p id="receiptOcrStatus" role="status">الصور بتتحفظ مع سجل الجهاز. راجع الموديل والعدد قبل الحفظ.</p><label>ملاحظات<textarea id="receiptNotes"></textarea></label><button id="receiptSave" type="submit" class="fg-primary">حفظ الوارد وإضافته للمخزن</button><button id="receiptCancel" type="button" onclick="resetReceiptForm()" hidden>إلغاء التعديل</button></form>${rangeFields('receipts')}<div id="receiptList" class="fg-records"></div>`);
 document.getElementById('receiptDate').value=crmDate();
 enhanceModelInput(document.getElementById('receiptModel'));
 document.getElementById('receiptForm').addEventListener('submit',e=>{e.preventDefault();saveReceipt();});
@@ -136,51 +136,91 @@ document.getElementById('receiptItem').addEventListener('change',e=>{
 function renderReceipts(){
   if(!canAccessAdmin('inventory'))return;
   const select=document.getElementById('receiptItem'),selected=select.value;
-  select.innerHTML='<option value="">صنف جديد</option>'+(crmData.inventory||[]).map(i=>`<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`).join('');if([...select.options].some(o=>o.value===selected))select.value=selected;
+  select.innerHTML='<option value="">صنف جديد</option>'+(crmData.inventory||[]).map(i=>`<option value="${escapeHtml(i.id)}">${escapeHtml(i.name)}</option>`).join('');
+  if([...select.options].some(o=>o.value===selected))select.value=selected;
+  syncInventoryOwnerControls();
+  const ownerEl=document.getElementById('receiptOwner');
+  if(ownerEl&&!ownerEl.value)ownerEl.value='FG';
   const q=document.getElementById('receiptsSearch').value.trim().toLowerCase();
-  const list=(crmData.receipts||[]).filter(r=>inCrmRange(r.date,'receipts')&&[r.model,r.serial,r.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
-  document.getElementById('receiptList').innerHTML=`<p>${list.length} جهاز وارد</p>`+list.map(r=>`<article class="fg-record"><h3>${escapeHtml(r.model)}</h3><p>${escapeHtml(r.date)}</p><p dir="ltr">${escapeHtml(r.serial)}</p><p>${escapeHtml(r.notes||'')}</p><div class="fg-photos">${renderStoredAsset(r.photos,'الجهاز / السيريال')}</div></article>`).join('');
+  const list=(crmData.receipts||[]).filter(r=>inCrmRange(r.date,'receipts')&&[r.model,r.serial,r.notes].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const units=list.reduce((sum,r)=>sum+moneyValue(r.quantity||1),0);
+  document.getElementById('receiptList').innerHTML=`<p>${list.length} سجل وارد — ${formatPrice(units)} وحدة</p>`+list.map(r=>`<article class="fg-record"><h3>${escapeHtml(r.model)} — ${formatPrice(moneyValue(r.quantity||1))} وحدة</h3><p>${escapeHtml(r.date||'')} · ${escapeHtml(inventoryOwnerLabel(inventoryOwner({owner:r.owner||inventoryItemById(r.itemId)?.owner})))}</p><p dir="ltr">${r.serial?escapeHtml(r.serial):'بدون سيريال'}</p><p>${escapeHtml(r.notes||'')}</p><div class="fg-photos">${renderStoredAsset(r.photos,'الجهاز / السيريال')}</div><div class="fg-actions"><button type="button" onclick="fillReceiptForm('${escapeJs(r.id)}')">تعديل الوارد</button></div></article>`).join('');
 }
 let receiptBusy=false;
+function resetReceiptForm(){
+  const form=document.getElementById('receiptForm');
+  if(form)form.reset();
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.value=value;};
+  set('receiptId','');
+  set('receiptDate',crmDate());
+  set('receiptQuantity','1');
+  set('receiptSerial','');
+  set('receiptOwner','FG');
+  set('receiptNotes','');
+  set('receiptPrice','0');
+  clearSelectedAssets('receiptPhotos');
+  const save=document.getElementById('receiptSave');if(save)save.textContent='حفظ الوارد وإضافته للمخزن';
+  const cancel=document.getElementById('receiptCancel');if(cancel)cancel.hidden=true;
+  const status=document.getElementById('receiptOcrStatus');if(status)status.textContent='الصور بتتحفظ مع سجل الجهاز. راجع الموديل والعدد قبل الحفظ.';
+}
+function fillReceiptForm(id){
+  if(!requireAdminAccess('inventory'))return;
+  const receipt=(crmData.receipts||[]).find(r=>r.id===id);
+  if(!receipt)return;
+  const set=(fieldId,value)=>{const el=document.getElementById(fieldId);if(el)el.value=value;};
+  set('receiptId',receipt.id);
+  set('receiptDate',receipt.date||crmDate());
+  set('receiptItem',receipt.itemId||'');
+  set('receiptModel',receipt.model||'');
+  set('receiptQuantity',String(moneyValue(receipt.quantity||1)||1));
+  set('receiptSerial',receipt.serial||'');
+  set('receiptOwner',inventoryOwner({owner:receipt.owner||inventoryItemById(receipt.itemId)?.owner}));
+  set('receiptPrice',String(receipt.dealerPrice??''));
+  set('receiptRate',String(receipt.priceRate??''));
+  set('receiptNotes',receipt.notes||'');
+  const save=document.getElementById('receiptSave');if(save)save.textContent='حفظ تعديل الوارد';
+  const cancel=document.getElementById('receiptCancel');if(cancel)cancel.hidden=false;
+  const status=document.getElementById('receiptOcrStatus');if(status)status.textContent='تعديل سجل وارد موجود — الحفظ بيحدّث نفس السجل ونفس حركة المخزن.';
+  document.getElementById('receiptForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
 async function saveReceipt(){
   if(receiptBusy||!requireAdminAccess('inventory'))return;
   const get=id=>document.getElementById(id).value.trim();
+  const id=get('receiptId')||crmId('receipt');
+  const existing=(crmData.receipts||[]).find(r=>r.id===id)||null;
   const serial=get('receiptSerial').toUpperCase(),model=get('receiptModel'),date=get('receiptDate'),base=Number(get('receiptPrice')),rate=Number(get('receiptRate'));
-  if(!serial||!model||!date||!Number.isFinite(base)||base<0){toast('أكمل التاريخ والموديل والسيريال والسعر الصحيح');return;}
-  if((crmData.receipts||[]).some(r=>r.serial.toUpperCase()===serial)){toast('السيريال مسجل بالفعل؛ لم تتم زيادة المخزن');return;}
+  const quantity=Math.max(1,Math.floor(moneyValue(get('receiptQuantity')||'1'))||1);
+  if(!model||!date||!Number.isFinite(base)||base<0){toast('أكمل التاريخ والموديل والسعر الصحيح');return;}
+  if(serial&&(crmData.receipts||[]).some(r=>r.id!==id&&String(r.serial||'').toUpperCase()===serial)){toast('السيريال مسجل بالفعل على جهاز تاني؛ غيّره أو امسحه');return;}
   receiptBusy=true;document.getElementById('receiptSave').disabled=true;const before=cloneForCloud(crmData);
   try{
-    const photos=await storedAssetsFromInput(document.getElementById('receiptPhotos'));
-    const now=new Date().toISOString();let item=inventoryItemById(get('receiptItem'));
+    const photos=await storedAssetsFromInput(document.getElementById('receiptPhotos'),existing?.photos||[]);
+    const now=new Date().toISOString();
+    const owner=normalizeInventoryOwner(get('receiptOwner'))||inventoryOwner(existing?{owner:existing.owner}:null);
+    let item=inventoryItemById(existing?.itemId||get('receiptItem'));
     if(!item){
       const price=discountedInventoryPrice(base,rate);
-      item={id:'item_receipt_'+encodeURIComponent(serial),name:model,qty:'0',quantity:'0',unit:'قطعة',unitPrice:String(price),unitCost:String(price),cost:String(price),dealerPrice:base,priceRate:rate,createdAt:now,updatedAt:now};
+      item={id:crmId('item'),name:model,qty:'0',quantity:'0',unit:'قطعة',unitPrice:String(price),unitCost:String(price),cost:String(price),dealerPrice:base,priceRate:rate,owner,createdAt:now,updatedAt:now};
       crmData.inventory.push(item);
     }
-    // The receipt is the stock increment, avoiding a lost counter increment across devices.
+    // سجل وارد واحد = حركة مخزن واحدة بعدد الوحدات. التعديل بيحدّث نفس السجل بدل ما يضيف واحد جديد.
+    const receipt={...(existing||{}),id,itemId:item.id,serial,quantity,model,date,owner,photos,notes:get('receiptNotes'),dealerPrice:base,priceRate:rate,unitPrice:discountedInventoryPrice(base,rate),createdAt:existing?.createdAt||now,updatedAt:now};
     crmData.receipts=crmData.receipts||[];
-    crmData.receipts.push({id:'receipt_'+encodeURIComponent(serial),itemId:item.id,serial,model,date,photos,notes:get('receiptNotes'),dealerPrice:base,priceRate:rate,unitPrice:discountedInventoryPrice(base,rate),createdAt:now,updatedAt:now});
-    await saveCrmData();document.getElementById('receiptForm').reset();document.getElementById('receiptDate').value=crmDate();clearSelectedAssets('receiptPhotos');renderCrm();toast('تم حفظ الوارد وإضافته للمخزن');
+    if(existing)crmData.receipts=crmData.receipts.map(r=>r.id===id?receipt:r);
+    else crmData.receipts.push(receipt);
+    await saveCrmData();
+    resetReceiptForm();renderCrm();
+    toast(existing?'تم تعديل الوارد وتحديث المخزن':'تم حفظ الوارد وإضافته للمخزن');
   }catch(error){crmData=before;toast(error.message||'تعذر حفظ الوارد؛ أعد المحاولة');}
   finally{receiptBusy=false;document.getElementById('receiptSave').disabled=false;}
 }
+// الرصيد = رصيد الصنف + وحدات سجلات الوارد. السجلات القديمة اللي ملهاش عدد بتتحسب وحدة واحدة.
 const beforeReceiptBalance=inventoryBalance;
-inventoryBalance=function(id){return beforeReceiptBalance(id)+(crmData.receipts||[]).filter(r=>r.itemId===id).length;};
-async function readReceiptSerial(){
-  const input=document.getElementById('receiptPhotos'),file=(selectedAssetFiles.get(input)||Array.from(input.files))[0];
-  if(!file){toast('اختار صورة السيريال أولًا');return;}
-  const button=document.getElementById('receiptReadSerial'),status=document.getElementById('receiptOcrStatus');button.disabled=true;let worker;
-  try{
-    status.textContent='جارٍ قراءة الصورة على جهازك…';
-    if(!window.Tesseract)await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
-    worker=await Tesseract.createWorker('eng');
-    const {data}=await worker.recognize(file);
-    const match=data.text.match(/(?:S\/?N|SERIAL(?:\s*(?:NO|NUMBER))?)\s*[:.#-]?\s*([A-Z0-9][A-Z0-9-]{4,})/i);
-    if(match){document.getElementById('receiptSerial').value=match[1].toUpperCase();status.textContent='تم اقتراح السيريال. طابقه مع الصورة قبل الحفظ.';}
-    else{status.textContent='لم يتم تحديد السيريال بثقة؛ اكتبه يدويًا. النص المقروء: '+data.text.slice(0,800);}
-  }catch{status.textContent='تعذرت القراءة الآلية. يمكنك كتابة السيريال يدويًا والاحتفاظ بالصورة.';}
-  finally{if(worker)await worker.terminate();button.disabled=false;}
-}
+inventoryBalance=function(id){
+  const units=(crmData.receipts||[]).filter(r=>r.itemId===id).reduce((sum,r)=>sum+moneyValue(r.quantity||1),0);
+  return beforeReceiptBalance(id)+units;
+};
+
 const beforeUpgradeRenderCrm=renderCrm;
 renderCrm=function(){beforeUpgradeRenderCrm();renderCompletedJobs();renderReceipts();};
 const backup=document.createElement('div');backup.className='fg-upgrade fg-backup';backup.innerHTML='<p>الصور والمستندات محفوظة على هذا الجهاز. احتفظ بنسخة احتياطية قبل تغيير الجهاز أو مسح بيانات المتصفح. لا يوجد حد لعدد الصور؛ المساحة المتاحة وحجم الملف هما الحد.</p><button type="button" onclick="exportFullCrmBackup()">تنزيل نسخة احتياطية بالصور</button>';
