@@ -213,13 +213,16 @@
 
 /* hero on phones: the original design, scaled down about 12% in type and vertical padding only */
 @media (max-width:767px){
-  #top h1{font-size:1.53rem!important}
-  #top p{line-height:1.6!important}
+  #top h1{font-size:1.42rem!important}
+  #top p{line-height:1.55!important}
+  /* the three hero buttons stay on one row, equal width, labels unclipped */
+  #top .text-white > .flex.flex-wrap{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;padding:.6rem .25rem!important;font-size:.8rem!important;line-height:1.2!important;white-space:nowrap!important;text-align:center!important;border-radius:12px!important}
   #top .text-white > .inline-flex{padding:.35rem .75rem!important;font-size:11px!important;margin-bottom:1rem!important}
   #top .text-white > .flex.flex-wrap{margin-bottom:1.1rem!important;gap:.6rem!important}
   #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{padding:.7rem 1.1rem!important;font-size:.95rem!important}
   #top .glass{padding:9px!important}
-  #top .glass > div:first-child{font-size:1.65rem!important}
+  #top .glass > div:first-child{font-size:1.5rem!important}
   #top .glass > div:last-child{font-size:11px!important}
   #top .relative > .rounded-\[2rem\]{padding:14px!important}
   #top .relative > .rounded-\[2rem\] > .rounded-\[1\.5rem\]{padding:1rem!important}
@@ -227,7 +230,7 @@
   #top .relative .text-xl{font-size:1.05rem!important}
   #top .relative .text-sm{font-size:12px!important}
   #top .relative .grid.gap-4{gap:12px!important}
-  #top .relative .rounded-3xl{padding:13px!important}
+  #top .relative .rounded-3xl{padding:11px!important}
   #top .relative .w-14{width:44px!important;height:44px!important;margin-bottom:10px!important}
   #top .relative .w-7{width:22px!important;height:22px!important}
   #top .relative .leading-7,#top .relative .leading-8{line-height:1.55!important}
@@ -236,3 +239,7 @@
 /* comparison: the spec column stays pinned while the model columns scroll sideways */
 #compareDrawer #compareContent .fg-cmp-label{position:sticky;right:0;z-index:2;background:#f8fafc}
 .dark #compareDrawer #compareContent .fg-cmp-label{background:#0f172a}
+
+@media (max-width:400px){
+  #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{font-size:.72rem!important;padding:.55rem .15rem!important}
+}
