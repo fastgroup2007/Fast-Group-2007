@@ -2668,6 +2668,36 @@ function syncInventoryOwnerControls(){
     receiptOwner.value = owners.includes(current) ? current : 'FG';
   }
 }
+function inventoryBaseQty(itemId){
+  const item = inventoryItemById(itemId);
+  if(!item) return 0;
+  if(item.qty !== undefined || item.quantity !== undefined) return moneyValue(item.qty ?? item.quantity);
+  const opening = moneyValue(item.openingQty);
+  return (crmData.stockMoves || []).filter(move => move.itemId === itemId)
+    .reduce((sum, move) => sum + (stockMoveSign(move.type) * stockMoveQty(move)), opening);
+}
+function inventorySaleUnits(itemId, owner){
+  return (crmData.sales || [])
+    .filter(sale => sale.itemId === itemId && sale.status !== 'cancelled' && (!owner || inventoryOwner({ owner: sale.owner }) === owner))
+    .reduce((sum, sale) => sum + moneyValue(sale.qty), 0);
+}
+function inventoryOwnerUnits(itemId, owner){
+  const item = inventoryItemById(itemId);
+  const base = item && inventoryOwner(item) === owner ? inventoryBaseQty(itemId) : 0;
+  const receipts = (crmData.receipts || [])
+    .filter(receipt => receipt.itemId === itemId && inventoryOwner({ owner: receipt.owner || item?.owner }) === owner)
+    .reduce((sum, receipt) => sum + moneyValue(receipt.quantity || 1), 0);
+  return base + receipts - inventorySaleUnits(itemId, owner);
+}
+function inventoryItemOwners(itemId){
+  const item = inventoryItemById(itemId);
+  const owners = [];
+  const add = owner => { const name = inventoryOwner({ owner }); if(!owners.includes(name)) owners.push(name); };
+  add(item?.owner);
+  (crmData.receipts || []).filter(receipt => receipt.itemId === itemId).forEach(receipt => add(receipt.owner || item?.owner));
+  (crmData.sales || []).filter(sale => sale.itemId === itemId).forEach(sale => add(sale.owner));
+  return owners;
+}
 function inventoryBalance(itemId){
   const item = inventoryItemById(itemId);
   if(!item) return 0;
@@ -4417,7 +4447,7 @@ function customerHistoryCard(title, count, body, emptyText){
 function customerHistoryRow(title, meta, extra){
   return `<div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 mb-2"><div class="font-bold">${escapeHtml(title)}</div><div class="text-sm text-slate-500 mt-1">${escapeHtml(meta || '')}</div>${extra ? `<div class="text-sm mt-1">${escapeHtml(extra)}</div>` : ''}</div>`;
 }
-function customerHistorySections(customer, jobs, purchases, relatedExpenses){
+function customerHistorySections(customer, jobs, purchases, relatedExpenses, sales){
   const openJobs = jobs.filter(job => job.status !== 'تم التنفيذ');
   const doneJobs = jobs.filter(job => job.status === 'تم التنفيذ');
   const openBody = openJobs.map(job => customerHistoryRow(
@@ -4430,10 +4460,15 @@ function customerHistorySections(customer, jobs, purchases, relatedExpenses){
     `${actualVisitDate(job) || 'تاريخ التنفيذ غير مسجل'} | ${crmTeamNames(job).join('، ') || 'الفريق غير مسجل'} | إيراد ${formatMoney(jobRevenue(job))} | صافي ${formatMoney(jobNetProfit(job))}`,
     job.report || job.description || ''
   )).join('');
-  const invoiceTotal = purchases.reduce((sum, purchase) => sum + moneyValue(purchase.amount), 0);
+  const invoiceTotal = purchases.reduce((sum, purchase) => sum + moneyValue(purchase.amount), 0) + (sales || []).reduce((sum, sale) => sum + moneyValue(sale.total), 0);
   const paidTotal = purchases.filter(purchase => purchase.payment === 'مدفوع').reduce((sum, purchase) => sum + moneyValue(purchase.amount), 0);
   const expensesTotal = (relatedExpenses || []).reduce((sum, expense) => sum + moneyValue(expense.amount), 0);
-  const invoiceBody = purchases
+  const saleRows = (sales || []).map(sale => customerHistoryRow(
+    `صادر: ${sale.itemName || 'جهاز'} × ${formatPrice(moneyValue(sale.qty))}`,
+    `${sale.date || '-'} | ${formatMoney(sale.total)} | مكسب ${formatMoney(sale.marginValue)} | مالك ${sale.owner}`,
+    ''
+  )).join('');
+  const invoiceBody = saleRows + purchases
     .slice()
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
     .map(purchase => customerHistoryRow(
@@ -4450,6 +4485,7 @@ function customerHistorySections(customer, jobs, purchases, relatedExpenses){
     title: `${purchase.item || 'جهاز'} × ${formatPrice(moneyValue(purchase.quantity || 1))}`,
     meta: `من المشتريات | ${purchase.date || '-'} | ${formatMoney(purchase.amount)}${purchase.warranty ? ' | سيريال/ضمان ' + purchase.warranty : ''}`
   }));
+  (sales || []).forEach(sale => devices.push({ title: `${sale.itemName || 'جهاز'} × ${formatPrice(moneyValue(sale.qty))}`, meta: `من صادرات الأجهزة | ${sale.date || '-'} | ${formatMoney(sale.total)} | مالك ${sale.owner}` }));
   const devicesBody = devices.map(device => customerHistoryRow(device.title, device.meta, '')).join('');
   const notesBody = customer.notes ? `<div class="text-sm whitespace-pre-wrap">${escapeHtml(customer.notes)}</div>` : '';
   return `<div class="grid md:grid-cols-2 gap-3 mb-5">
@@ -4470,6 +4506,7 @@ function renderCustomerProfile(){
   }
   const jobs = crmData.jobs.filter(j => j.customerId === c.id);
   const purchases = crmData.purchases.filter(p => p.customerId === c.id);
+  const sales = (crmData.sales || []).filter(sale => sale.customerId === c.id && sale.status !== 'cancelled');
   const customerJobIds = new Set(jobs.map(j => j.id));
   const relatedExpenses = (crmData.expenses || []).filter(expense => expense.customerId === c.id || customerJobIds.has(expense.jobId));
   const doneJobs = jobs.filter(j => j.status === 'تم التنفيذ');
@@ -4485,6 +4522,7 @@ function renderCustomerProfile(){
     ...jobs.map(j => ({ date: j.status === 'تم التنفيذ' ? actualVisitDate(j) : j.dueDate, title: `${j.type}: ${j.title}`, meta: `${j.status === 'تم التنفيذ' ? 'تاريخ التنفيذ' : 'الموعد المطلوب'}${j.status === 'تم التنفيذ' ? '' : (j.dueTime ? ' الساعة ' + j.dueTime : '')} | ${crmTeamNames(j).join('، ')} | ${j.status} | إيراد ${formatMoney(jobRevenue(j))} | صافي ${formatMoney(jobNetProfit(j))}`, text: j.report || j.description || '-', assets:[j.beforePhoto && {asset:j.beforePhoto,label:'قبل'},j.afterPhoto && {asset:j.afterPhoto,label:'بعد'},j.devicePhotos && {asset:j.devicePhotos,label:'الجهاز / الاستيكر'}].filter(Boolean) })),
     ...purchases.map(p => ({ date: p.date, title: `شراء: ${p.item}`, meta: `${p.quantity || 1} قطعة | بيع ${formatMoney(p.amount)} | مكسب حالي ${formatMoney(p.currentProfit)} | آخر السنة ${formatMoney(p.yearEndProfit)} | ${p.payment}`, text: p.warranty || '-', asset:p.photo })),
     ...relatedExpenses.map(expense => ({ date: expenseAccountingDate(expense), title: `مصروف: ${expense.title}`, meta: `${expense.category || 'أخرى'} | ${formatMoney(expense.amount)}`, text: expense.notes || '-' })),
+    ...sales.map(sale => ({ date: sale.date, title: `صادر جهاز: ${sale.itemName}`, meta: `${formatPrice(moneyValue(sale.qty))} وحدة | بيع ${formatMoney(sale.total)} | مكسب ${formatMoney(sale.marginValue)} | مالك المخزن ${sale.owner}`, text: sale.notes || '-' })),
     ...(c.notes ? [{ date: c.updatedAt, title: 'ملاحظات داخلية', meta: c.status, text: c.notes }] : [])
   ].sort((a,b) => new Date(b.date || 0) - new Date(a.date || 0));
   el.innerHTML = `
@@ -4508,7 +4546,7 @@ function renderCustomerProfile(){
       <div class="rounded-2xl bg-sky-50 dark:bg-sky-900/20 p-4"><div class="text-sm text-slate-500">مكسب الأجهزة آخر السنة</div><div class="font-black text-2xl text-sky-700 dark:text-sky-300">${formatMoney(yearEndSalesProfit)}</div></div>
     </div>
     ${(c.idCard || c.taxInvoice) ? `<div class="mb-5"><div class="font-black text-lg mb-3">مستندات العميل</div><div class="grid grid-cols-2 md:grid-cols-4 gap-3">${renderStoredAsset(c.idCard,'بطاقة العميل')}${renderStoredAsset(c.taxInvoice,'الفاتورة الضريبية')}</div></div>` : ''}
-    ${customerHistorySections(c, jobs, purchases, relatedExpenses)}
+    ${customerHistorySections(c, jobs, purchases, relatedExpenses, sales)}
     <div class="grid lg:grid-cols-[340px,1fr] gap-4">
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div class="font-black text-lg mb-3">إضافة مشتريات</div>
@@ -5169,7 +5207,8 @@ async function saveInventoryItem(){
   const qty = moneyValue(document.getElementById('inventoryItemQty').value);
   const unitPrice = inventoryPriceDraft ? discountedInventoryPrice(inventoryPriceDraft.dealerPrice, inventoryPriceDraft.priceRate) : moneyValue(document.getElementById('inventoryItemUnitPrice').value);
   const receiptUnits = (crmData.receipts || []).filter(r => r.itemId === id).reduce((sum, r) => sum + moneyValue(r.quantity || 1), 0);
-  const storedQty = qty - receiptUnits;
+  const soldUnits = inventorySaleUnits(id);
+  const storedQty = qty - receiptUnits + soldUnits;
   if(!name){ toast('اكتب اسم الصنف'); return; }
   if(qty < 0 || unitPrice < 0){ toast('العدد والسعر لا يمكن أن يكونا بالسالب'); return; }
   const now = new Date().toISOString();
