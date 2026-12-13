@@ -23,16 +23,15 @@
   #adminPanel .fg-tools-toggle:checked ~ .mobile-stack .fg-tools-label,
   #adminPanel > div:has(.fg-tools-toggle:checked) .fg-tools-label{background:#0d85e6;border-color:#0d85e6;color:#fff}
 
-  /* tabs: one swipeable strip instead of a wrapped wall of buttons */
-  #adminPanel .fg-admin-tabs{padding:6px 8px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  #adminPanel .fg-admin-tabs::-webkit-scrollbar{display:none}
-  #adminPanel .fg-admin-tabs > div{flex-wrap:nowrap;min-width:max-content;gap:6px;padding-bottom:6px}
-  #adminPanel .admin-view-tab{min-height:32px;padding:6px 11px!important;font-size:11.5px!important;line-height:1.2;border-radius:999px!important;white-space:nowrap}
+  /* tabs: every tab visible without swiping, wrapped into compact rows */
+  #adminPanel .fg-admin-tabs{padding:6px 8px 0;overflow:visible}
+  #adminPanel .fg-admin-tabs > div{display:flex!important;flex-wrap:wrap!important;min-width:0!important;gap:5px;padding-bottom:6px}
+  #adminPanel .admin-view-tab{min-height:30px;padding:5px 9px!important;font-size:11px!important;line-height:1.2;border-radius:999px!important;flex:0 1 auto!important;white-space:nowrap!important;white-space:nowrap}
 
   /* ---------- views ---------- */
   #adminPanel .admin-view{padding:10px!important}
-  #adminProductsView:not(.hidden){display:block!important;overflow-y:auto!important}
-  #adminProductsView:not(.hidden) > div{overflow:visible!important;padding:10px!important}
+  #adminProductsView:not(.hidden){display:block!important}
+  #adminProductsView:not(.hidden) > div{padding:10px!important}
   #adminPanel .admin-view h2,#adminPanel .fg-upgrade h2{font-size:1.15rem;line-height:1.35;margin-bottom:8px}
   #adminPanel .admin-view p{font-size:12.5px;line-height:1.65;margin:6px 0}
   #adminPanel .admin-view [class*="rounded-[1.5rem]"]{border-radius:14px!important;padding:12px!important}
@@ -167,16 +166,11 @@
   #adminProductFormToggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;font-size:13px;border:0}
   /* the products screen must flow with the page on a phone: nothing pinned, nothing internally scrolled */
   #adminPanel.fg-products-flow > div{overflow-y:auto!important;height:100%!important}
-  #adminProductsView:not(.hidden){display:block!important;flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important}
-  #adminProductsView:not(.hidden) > div{overflow:visible!important;height:auto!important;max-height:none!important}
-  #adminPanel.fg-products-flow .admin-view:not(.hidden){flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important}
-  #adminPanel.fg-products-flow .admin-view:not(.hidden) > *{overflow:visible!important;height:auto!important;max-height:none!important}
+  #adminPanel.fg-products-flow .admin-view:not(.hidden){flex:0 0 auto!important;overflow:visible!important;height:auto!important;max-height:none!important}
   #adminProductForm{display:none}
   #adminProductsView.fg-form-open #adminProductForm{display:block;border-left:0;padding:10px 12px}
   #adminProductsView.fg-form-open #adminProductFormToggle{background:#0f172a}
-  /* the main tab strip is the primary navigation on a phone: always visible, scrollable, full labels */
-  #adminPanel div:has(> [data-admin-view-tab]){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;min-width:0!important;padding-bottom:4px!important;-webkit-overflow-scrolling:touch}
-  #adminPanel div:has(> [data-admin-view-tab]) > [data-admin-view-tab]{flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;padding:7px 11px!important}
+
 }
 
 /* إدارة الصلاحيات on phones: full screen but with a header that stays put and a body that scrolls */
@@ -189,10 +183,6 @@
   #adminCredentialsModal .grid{gap:10px!important}
   #adminCredentialsModal input,#adminCredentialsModal select,#adminCredentialsModal button{max-width:100%!important}
   .dark #adminCredentialsModal > div > div:first-child{background:#020617;border-bottom-color:#1e293b}
-}
-
-@media (max-width:767px){
-  /* hero: the stat tiles stay four in one row, the mazaya card keeps all its blocks but tight */
 }
 
 /* compare tray: a thin bar that keeps the basket visible without blocking the cards */
