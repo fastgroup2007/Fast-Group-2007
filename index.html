@@ -1534,8 +1534,9 @@
             <div class="grid gap-3">
               <input type="hidden" id="inventoryItemId">
               <input id="inventoryItemName" type="text" placeholder="اسم الصنف" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
-              <input id="inventoryItemOwner" type="text" list="inventoryOwnerOptions" placeholder="المالك — افتراضي فاست جروب (FG)" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
-              <datalist id="inventoryOwnerOptions"></datalist>
+              <select id="inventoryOwnerSelect" onchange="inventoryOwnerChanged()" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"><option value="FG">فاست جروب (FG)</option><option value="يعقوب">يعقوب</option><option value="__new">أخرى / مالك جديد</option></select>
+              <input id="inventoryItemOwner" type="text" placeholder="اكتب اسم المالك الجديد" class="hidden mt-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
+              
               <div class="grid grid-cols-2 gap-3">
                 <input id="inventoryItemQty" oninput="updateInventoryLineTotalPreview()" type="number" min="0" step="0.01" placeholder="العدد" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                 <input id="inventoryItemUnitPrice" oninput="updateInventoryLineTotalPreview()" type="number" min="0" step="0.01" placeholder="سعر الوحدة" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
@@ -2664,13 +2665,44 @@ function inventoryOwnerBadge(item){
   const tone = owner === 'FG' ? 'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
   return `<span class="rounded-full px-2 py-0.5 text-xs font-black ${tone}">${escapeHtml(inventoryOwnerLabel(owner))}</span>`;
 }
+function inventoryOwnerChanged(){
+  const select = document.getElementById('inventoryOwnerSelect');
+  const input = document.getElementById('inventoryItemOwner');
+  if(!select || !input) return;
+  if(select.value === '__new'){
+    input.classList.remove('hidden');
+    input.value = '';
+    try { input.focus(); } catch {}
+    return;
+  }
+  input.classList.add('hidden');
+  input.value = select.value;
+}
+function setInventoryOwnerControl(owner){
+  const select = document.getElementById('inventoryOwnerSelect');
+  const input = document.getElementById('inventoryItemOwner');
+  if(!select || !input) return;
+  const value = String(owner || '').trim() || 'FG';
+  const known = [...select.options].some(option => option.value === value);
+  if(known){
+    select.value = value;
+    input.classList.add('hidden');
+    input.value = value;
+  } else {
+    select.value = '__new';
+    input.classList.remove('hidden');
+    input.value = value;
+  }
+}
 function syncInventoryOwnerControls(){
   const owners = inventoryOwnerOptions();
   const signature = owners.join('|');
-  const list = document.getElementById('inventoryOwnerOptions');
-  if(list && list.dataset.signature !== signature){
-    list.dataset.signature = signature;
-    list.innerHTML = owners.map(owner => `<option value="${escapeHtml(owner)}">${escapeHtml(inventoryOwnerLabel(owner))}</option>`).join('');
+  const select = document.getElementById('inventoryOwnerSelect');
+  if(select && select.dataset.signature !== signature){
+    const current = select.value;
+    select.dataset.signature = signature;
+    select.innerHTML = owners.map(owner => `<option value="${escapeHtml(owner)}">${escapeHtml(inventoryOwnerLabel(owner))}</option>`).join('') + '<option value="__new">أخرى / مالك جديد</option>';
+    if([...select.options].some(option => option.value === current)) select.value = current;
   }
   const filter = document.getElementById('inventoryOwnerFilter');
   if(filter && filter.dataset.signature !== signature){
@@ -5271,10 +5303,11 @@ function updateInventoryLineTotalPreview(){
 }
 
 function resetInventoryItemForm(){
-  ['inventoryItemId','inventoryItemName','inventoryItemOwner','inventoryItemQty','inventoryItemUnitPrice'].forEach(id => {
+  ['inventoryItemId','inventoryItemName','inventoryItemQty','inventoryItemUnitPrice'].forEach(id => {
     const el = document.getElementById(id);
     if(el) el.value = '';
   });
+  setInventoryOwnerControl('FG');
   updateInventoryLineTotalPreview();
 }
 
@@ -5285,7 +5318,7 @@ function fillInventoryItemForm(id){
   document.getElementById('inventoryItemId').value = item.id;
   document.getElementById('inventoryItemName').value = item.name || '';
   document.getElementById('inventoryItemQty').value = inventoryBalance(item.id) || '';
-  document.getElementById('inventoryItemOwner').value = inventoryOwner(item);
+  setInventoryOwnerControl(inventoryOwner(item));
   document.getElementById('inventoryItemUnitPrice').value = inventoryUnitPrice(item) || '';
   updateInventoryLineTotalPreview();
 }
@@ -5301,6 +5334,7 @@ async function saveInventoryItem(){
   const soldUnits = inventorySaleUnits(id);
   const storedQty = qty - receiptUnits + soldUnits;
   if(!name){ toast('اكتب اسم الصنف'); return; }
+  if(document.getElementById('inventoryOwnerSelect')?.value === '__new' && !document.getElementById('inventoryItemOwner').value.trim()){ toast('اكتب اسم المالك الجديد'); return; }
   if(qty < 0 || unitPrice < 0){ toast('العدد والسعر لا يمكن أن يكونا بالسالب'); return; }
   const now = new Date().toISOString();
   const item = {

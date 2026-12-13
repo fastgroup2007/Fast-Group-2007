@@ -267,7 +267,9 @@ function renderSaleItemOptions(){
 function renderSaleOwnerOptions(){
   const select=document.getElementById('saleOwner');if(!select)return;
   const itemId=document.getElementById('saleItem').value;
-  const owners=itemId?inventoryItemOwners(itemId):inventoryOwnerOptions();
+  const allOwners=inventoryOwnerOptions();
+  const itemOwners=itemId?inventoryItemOwners(itemId):[];
+  const owners=itemId?[...itemOwners,...allOwners.filter(o=>!itemOwners.includes(o))]:allOwners;
   const current=select.value;
   select.innerHTML=owners.map(owner=>`<option value="${escapeHtml(owner)}">${escapeHtml(inventoryOwnerLabel(owner))} — متاح ${formatPrice(saleAvailable(itemId,owner))}</option>`).join('');
   select.value=owners.includes(current)?current:(owners[0]||'FG');
