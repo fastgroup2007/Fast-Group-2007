@@ -1521,6 +1521,7 @@
             <div id="inventoryMovesCount" class="font-black text-3xl mt-2">0 ج.م</div>
           </div>
         </div>
+        <p id="inventoryScopeNote" class="text-xs font-bold text-slate-500 dark:text-slate-400 -mt-3 mb-4">الأرقام فوق لكل المخزن</p>
 
         <div class="grid xl:grid-cols-[420px,1fr] gap-5">
           <div class="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-5">
@@ -5416,13 +5417,18 @@ function renderInventory(){
   const ownerFilter = document.getElementById('inventoryOwnerFilter')?.value || 'all';
   const filtered = filterInventoryCapacity(items, q, document.getElementById('inventoryCapacityFilter')?.value || 'all')
     .filter(item => ownerFilter === 'all' || inventoryOwner(item) === ownerFilter);
-  const totalValue = items.reduce((sum, item) => sum + inventoryItemValue(item), 0);
-  const totalQty = items.reduce((sum, item) => sum + inventoryBalance(item.id), 0);
+  const totalValue = filtered.reduce((sum, item) => sum + inventoryItemValue(item), 0);
+  const totalQty = filtered.reduce((sum, item) => sum + inventoryBalance(item.id), 0);
   const avgUnitPrice = totalQty > 0 ? totalValue / totalQty : 0;
   setText('inventoryTotalValue', formatMoney(totalValue));
-  setText('inventoryItemsCount', String(items.length));
+  setText('inventoryItemsCount', String(filtered.length));
   setText('inventoryLowStockCount', formatPrice(totalQty));
   setText('inventoryMovesCount', formatMoney(avgUnitPrice));
+  const scopeParts = [ownerFilter === 'all' ? 'كل الملاك' : `المالك: ${inventoryOwnerLabel(ownerFilter)}`];
+  if(q) scopeParts.push(`بحث: ${q}`);
+  const cap = document.getElementById('inventoryCapacityFilter')?.value || 'all';
+  if(cap !== 'all') scopeParts.push('فلتر القدرة مفعّل');
+  setText('inventoryScopeNote', `الأرقام فوق لـ ${scopeParts.join(' · ')} — ${filtered.length} صنف`);
   updateInventoryLineTotalPreview();
 
   const list = document.getElementById('inventoryItemsList');
