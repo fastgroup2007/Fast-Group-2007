@@ -1700,21 +1700,13 @@
             </div>
             <div class="grid gap-3">
               <input id="accountingExpenseDate" type="date" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
-              <select id="accountingExpenseCategory" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
-                <option value="خامات">خامات</option>
-                <option value="فريون">فريون</option>
-                <option value="عمالة">عمالة</option>
-                <option value="مواصلات">مواصلات</option>
-                <option value="عدد وأدوات">عدد وأدوات</option>
-                <option value="إيجار ومرافق">إيجار ومرافق</option>
-                <option value="تسويق">تسويق</option>
-                <option value="أخرى">أخرى</option>
-              </select>
-              <input id="accountingExpenseCustomCategory" type="text" placeholder="تصنيف مصروف مخصص لو القائمة مش مناسبة" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
-              <input id="accountingExpenseTitle" type="text" placeholder="وصف المصروف" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
-              <input id="accountingExpenseAmount" type="number" min="0" step="0.01" placeholder="القيمة" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
               <select id="accountingExpenseJob" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
-              <textarea id="accountingExpenseNotes" rows="3" placeholder="ملاحظات" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none resize-none"></textarea>
+              <div id="expenseLines" class="grid gap-3"></div>
+              <div class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3">
+                <div class="text-sm font-black text-slate-500">إجمالي البنود</div>
+                <div id="expenseLinesTotal" class="font-black text-brand-700 dark:text-brand-300">0 ج.م</div>
+              </div>
+              <button type="button" onclick="addExpenseLine()" class="rounded-2xl border border-dashed border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300 px-5 py-3 font-black">أضف بند</button>
               <button onclick="saveExpense()" class="rounded-2xl bg-brand-600 hover:bg-brand-700 text-white px-5 py-3 font-black">حفظ المصروف</button>
             </div>
           </div>
@@ -5156,17 +5148,83 @@ function renderAccountingExpenseJobOptions(){
   if(Array.from(select.options).some(option => option.value === current)) select.value = current;
 }
 
-function resetExpenseForm(){
-  ['accountingExpenseTitle','accountingExpenseAmount','accountingExpenseCustomCategory','accountingExpenseNotes'].forEach(id => {
-    const el = document.getElementById(id);
-    if(el) el.value = '';
+const EXPENSE_CATEGORIES = ['خامات','فريون','عمالة','مواصلات','عدد وأدوات','إيجار ومرافق','تسويق','أخرى'];
+
+function expenseLineRowHtml(){
+  const options = EXPENSE_CATEGORIES.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+  const field = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 outline-none w-full min-w-0';
+  return `<div class="expense-line rounded-2xl border border-slate-200 dark:border-slate-800 p-3 grid gap-2" data-expense-line>
+    <div class="flex items-center justify-between gap-2">
+      <div class="expense-line-label text-xs font-black text-slate-500"></div>
+      <button type="button" onclick="removeExpenseLine(this)" class="expense-line-remove text-xs font-black text-red-600 dark:text-red-300">حذف البند</button>
+    </div>
+    <select class="expense-line-category ${field}">${options}</select>
+    <input class="expense-line-custom ${field}" type="text" placeholder="تصنيف مصروف مخصص لو القائمة مش مناسبة">
+    <input class="expense-line-title ${field}" type="text" placeholder="وصف المصروف">
+    <input class="expense-line-amount ${field}" type="number" min="0" step="0.01" placeholder="القيمة" oninput="updateExpenseLinesTotal()">
+    <textarea class="expense-line-notes ${field} resize-none" rows="2" placeholder="ملاحظات البند"></textarea>
+  </div>`;
+}
+
+function expenseLineRows(){
+  return Array.from(document.querySelectorAll('#expenseLines [data-expense-line]'));
+}
+
+function renumberExpenseLines(){
+  const rows = expenseLineRows();
+  rows.forEach((row, index) => {
+    const label = row.querySelector('.expense-line-label');
+    if(label) label.textContent = `بند ${index + 1}`;
+    const remove = row.querySelector('.expense-line-remove');
+    if(remove) remove.classList.toggle('hidden', rows.length < 2);
   });
+}
+
+function expenseLineValues(row){
+  const custom = row.querySelector('.expense-line-custom')?.value.trim() || '';
+  const selected = row.querySelector('.expense-line-category')?.value || '';
+  return {
+    category: custom || selected,
+    title: row.querySelector('.expense-line-title')?.value.trim() || '',
+    amount: moneyValue(row.querySelector('.expense-line-amount')?.value),
+    notes: row.querySelector('.expense-line-notes')?.value.trim() || ''
+  };
+}
+
+function updateExpenseLinesTotal(){
+  const total = expenseLineRows().reduce((sum, row) => sum + expenseLineValues(row).amount, 0);
+  setText('expenseLinesTotal', formatMoney(total));
+}
+
+function addExpenseLine(){
+  const box = document.getElementById('expenseLines');
+  if(!box) return;
+  const before = expenseLineRows().length;
+  box.insertAdjacentHTML('beforeend', expenseLineRowHtml());
+  renumberExpenseLines();
+  updateExpenseLinesTotal();
+  const rows = expenseLineRows();
+  if(before > 0) rows[rows.length - 1]?.querySelector('.expense-line-title')?.focus();
+}
+
+function removeExpenseLine(button){
+  const row = button.closest('[data-expense-line]');
+  if(!row) return;
+  if(expenseLineRows().length < 2) return;
+  row.remove();
+  renumberExpenseLines();
+  updateExpenseLinesTotal();
+}
+
+function resetExpenseForm(){
   const dateEl = document.getElementById('accountingExpenseDate');
-  const categoryEl = document.getElementById('accountingExpenseCategory');
   const jobEl = document.getElementById('accountingExpenseJob');
   if(dateEl) dateEl.value = crmDate();
-  if(categoryEl) categoryEl.value = 'خامات';
   if(jobEl) jobEl.value = '';
+  const box = document.getElementById('expenseLines');
+  if(box) box.innerHTML = expenseLineRowHtml();
+  renumberExpenseLines();
+  updateExpenseLinesTotal();
 }
 
 function accountingDataForRange(){
@@ -5186,6 +5244,7 @@ function renderAccounting(){
   if(!view || !canAccessAdmin('accounting')) return;
   if(!ensureAccountingDefaults()) return;
   renderAccountingExpenseJobOptions();
+  if(!expenseLineRows().length) addExpenseLine();
 
   const { completedJobs, expenses } = accountingDataForRange();
   const revenue = completedJobs.reduce((sum, job) => sum + jobRevenue(job), 0);
@@ -5259,30 +5318,37 @@ function renderAccounting(){
 
 async function saveExpense(){
   if(!requireAdminAccess('accounting')) return;
-  const title = document.getElementById('accountingExpenseTitle').value.trim();
-  const amount = moneyValue(document.getElementById('accountingExpenseAmount').value);
   const jobId = document.getElementById('accountingExpenseJob').value;
   const job = crmJobById(jobId);
-  if(!title){ toast('اكتب وصف المصروف'); return; }
-  if(amount <= 0){ toast('اكتب قيمة المصروف'); return; }
-  const expense = {
+  const date = document.getElementById('accountingExpenseDate').value || crmDate();
+  const lines = expenseLineRows().map(expenseLineValues).filter(line => line.title || line.amount > 0);
+  if(!lines.length){ toast('اكتب وصف المصروف'); return; }
+  if(lines.some(line => !line.title)){ toast('اكتب وصف المصروف'); return; }
+  if(lines.some(line => line.amount <= 0)){ toast('اكتب قيمة المصروف'); return; }
+  if(!Array.isArray(crmData.expenses)) crmData.expenses = [];
+  const createdAt = new Date().toISOString();
+  const records = lines.map(line => ({
     id: crmId('expense'),
-    date: document.getElementById('accountingExpenseDate').value || crmDate(),
-    category: customOrSelect('accountingExpenseCategory', 'accountingExpenseCustomCategory'),
-    title,
-    amount: String(amount),
+    date,
+    category: line.category,
+    title: line.title,
+    amount: String(line.amount),
     jobId: job?.id || '',
     customerId: job?.customerId || '',
-    notes: document.getElementById('accountingExpenseNotes').value.trim(),
-    createdAt: new Date().toISOString()
-  };
-  if(!Array.isArray(crmData.expenses)) crmData.expenses = [];
-  crmData.expenses.unshift(expense);
+    notes: line.notes,
+    createdAt
+  }));
+  crmData.expenses.unshift(...records);
   await saveCrmData();
-  logAudit('إضافة مصروف', `${expense.category} — ${expense.title} — ${formatMoney(expense.amount)}`);
+  if(records.length === 1){
+    const expense = records[0];
+    logAudit('إضافة مصروف', `${expense.category} — ${expense.title} — ${formatMoney(expense.amount)}`);
+  } else {
+    logAudit('إضافة مصروفات', records.map(expense => `${expense.category} — ${expense.title} — ${formatMoney(expense.amount)}`).join(' | '));
+  }
   resetExpenseForm();
   renderCrm();
-  toast('تم حفظ المصروف');
+  toast(records.length === 1 ? 'تم حفظ المصروف' : `تم حفظ ${records.length} مصروفات`);
 }
 
 async function deleteExpense(id){
