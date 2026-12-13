@@ -26,3 +26,8 @@
 .fg-sale-note{grid-column:1/-1;margin:0;font-size:12px;color:#475569}
 .dark .fg-sale-note{color:#94a3b8}
 .fg-sale-file input{padding:8px;border:1px dashed #94a3b8;border-radius:10px;font-size:12px}
+
+/* صادرات الأجهزة: clear percentage entry and which field is driving the price */
+.fg-sale-hint{margin:2px 0 6px;font-size:12px;font-weight:700;color:#0369a1;min-height:16px}
+.fg-sale-active{border-color:#0284c7!important;box-shadow:0 0 0 3px rgba(2,132,199,.16);border-radius:14px}
+.fg-sale-active > .fg-pct input,.fg-sale-active > input{font-weight:900}
