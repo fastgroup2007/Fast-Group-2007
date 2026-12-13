@@ -103,30 +103,9 @@
 
 @media (max-width:767px){
   /* public catalog: the hero and the filter block must not push the first product off the screen */
-  #top > .container{padding-top:16px!important;padding-bottom:12px!important}
 
 
-  #top h1{font-size:1.22rem!important;line-height:1.3!important;margin-bottom:6px!important}
-  #top p{font-size:11px!important;line-height:1.45!important;margin-bottom:8px!important;max-width:none!important}
-  #top .text-white > .grid.grid-cols-2{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin-top:8px!important}
-  #top .text-white > .grid.grid-cols-2 > .glass{padding:5px 4px!important;border-radius:9px!important}
-  #top .text-white > .grid.grid-cols-2 > .glass > div:first-child{font-size:12px!important;line-height:1.15!important}
-  #top .text-white > .grid.grid-cols-2 > .glass > div:last-child{font-size:8.5px!important;line-height:1.2!important;margin-top:1px!important}
-  #top > .container > .grid > .relative{margin-top:10px!important}
-  #top > .container > .grid > .relative > .rounded-\[2rem\]{padding:5px!important;border-radius:14px!important}
-  #top > .container > .grid > .relative > .rounded-\[2rem\] > .rounded-\[1\.5rem\]{padding:8px!important;border-radius:12px!important}
-  #top > .container > .grid > .relative .mb-5{margin-bottom:6px!important}
-  #top > .container > .grid > .relative .text-xl{font-size:12px!important;line-height:1.3!important}
-  #top > .container > .grid > .relative .text-sm{font-size:10px!important}
-  #top > .container > .grid > .relative .grid{gap:5px!important}
-  #top > .container > .grid > .relative .rounded-3xl{padding:6px!important;border-radius:10px!important}
-  #top > .container > .grid > .relative .w-14{width:22px!important;height:22px!important;margin-bottom:3px!important;border-radius:7px!important}
-  #top > .container > .grid > .relative .w-7{width:12px!important;height:12px!important}
-  #top > .container > .grid > .relative .leading-7,#top > .container > .grid > .relative .leading-8{line-height:1.35!important;font-size:9.5px!important}
 
-  #top .text-white > .inline-flex{border:0!important;background:none!important;padding:0!important;margin-bottom:8px!important;font-size:11px!important;color:#cbd5e1!important}
-  #top .text-white > .flex.flex-wrap{gap:6px!important;margin-bottom:0!important}
-  #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{padding:9px 12px!important;font-size:12px!important;border-radius:12px!important}
   #products{padding-top:14px!important;padding-bottom:20px!important}
   #products > .container > .text-center{margin-bottom:10px!important}
   #products .section-title{font-size:1.05rem!important;line-height:1.35!important}
@@ -195,8 +174,9 @@
   #adminProductForm{display:none}
   #adminProductsView.fg-form-open #adminProductForm{display:block;border-left:0;padding:10px 12px}
   #adminProductsView.fg-form-open #adminProductFormToggle{background:#0f172a}
-  #adminPanel .mobile-toolbar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;padding-bottom:4px!important;-webkit-overflow-scrolling:touch}
-  #adminPanel .mobile-toolbar button{flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11.5px!important;padding:7px 11px!important}
+  /* the main tab strip is the primary navigation on a phone: always visible, scrollable, full labels */
+  #adminPanel div:has(> [data-admin-view-tab]){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;min-width:0!important;padding-bottom:4px!important;-webkit-overflow-scrolling:touch}
+  #adminPanel div:has(> [data-admin-view-tab]) > [data-admin-view-tab]{flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;padding:7px 11px!important}
 }
 
 /* إدارة الصلاحيات on phones: full screen but with a header that stays put and a body that scrolls */
@@ -213,17 +193,6 @@
 
 @media (max-width:767px){
   /* hero: the stat tiles stay four in one row, the mazaya card keeps all its blocks but tight */
-  #top .grid:has(> .glass){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
-  #top .text-white > div[class*="grid-cols-2"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
-  #top .text-white > div[class*="grid-cols-2"] > .glass{width:auto!important;min-width:0!important}
-  #top .glass{padding:4px 3px!important;border-radius:8px!important}
-  #top .glass > div:first-child{font-size:11px!important;line-height:1.15!important}
-  #top .glass > div:last-child{font-size:8px!important;line-height:1.15!important;margin-top:1px!important}
-  #top .relative .grid.gap-4 > .rounded-3xl{padding:5px 6px!important;border-radius:10px!important;display:flex!important;align-items:center!important;gap:8px!important;text-align:right!important}
-  #top .relative .grid.gap-4 > .rounded-3xl > div:first-child{width:20px!important;height:20px!important;margin:0!important;flex:0 0 auto!important;border-radius:6px!important}
-  #top .relative .grid.gap-4 > .rounded-3xl svg{width:12px!important;height:12px!important}
-  #top .relative .grid.gap-4 > .rounded-3xl .font-black,#top .relative .grid.gap-4 > .rounded-3xl h3{font-size:11px!important;line-height:1.25!important;margin:0!important}
-  #top .relative .grid.gap-4 > .rounded-3xl p{font-size:9px!important;line-height:1.3!important;margin:0!important}
 }
 
 /* compare tray: a thin bar that keeps the basket visible without blocking the cards */
@@ -241,3 +210,29 @@
 .fg-tray-empty{font-size:11px;color:#64748b;margin:2px 0}
 .fg-tray-open{margin-top:6px;width:100%;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;font-size:12px;padding:8px}
 @media (max-width:1023px){ #products{padding-bottom:64px!important} }
+
+/* hero on phones: the original design, scaled down about 12% in type and vertical padding only */
+@media (max-width:767px){
+  #top h1{font-size:1.53rem!important}
+  #top p{line-height:1.6!important}
+  #top .text-white > .inline-flex{padding:.35rem .75rem!important;font-size:11px!important;margin-bottom:1rem!important}
+  #top .text-white > .flex.flex-wrap{margin-bottom:1.1rem!important;gap:.6rem!important}
+  #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{padding:.7rem 1.1rem!important;font-size:.95rem!important}
+  #top .glass{padding:9px!important}
+  #top .glass > div:first-child{font-size:1.65rem!important}
+  #top .glass > div:last-child{font-size:11px!important}
+  #top .relative > .rounded-\[2rem\]{padding:14px!important}
+  #top .relative > .rounded-\[2rem\] > .rounded-\[1\.5rem\]{padding:1rem!important}
+  #top .relative .mb-5{margin-bottom:1rem!important}
+  #top .relative .text-xl{font-size:1.05rem!important}
+  #top .relative .text-sm{font-size:12px!important}
+  #top .relative .grid.gap-4{gap:12px!important}
+  #top .relative .rounded-3xl{padding:13px!important}
+  #top .relative .w-14{width:44px!important;height:44px!important;margin-bottom:10px!important}
+  #top .relative .w-7{width:22px!important;height:22px!important}
+  #top .relative .leading-7,#top .relative .leading-8{line-height:1.55!important}
+}
+
+/* comparison: the spec column stays pinned while the model columns scroll sideways */
+#compareDrawer #compareContent .fg-cmp-label{position:sticky;right:0;z-index:2;background:#f8fafc}
+.dark #compareDrawer #compareContent .fg-cmp-label{background:#0f172a}
