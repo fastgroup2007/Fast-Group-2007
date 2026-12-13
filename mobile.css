@@ -101,6 +101,48 @@
   #compareDrawer .fg-compare-grid > div{padding:8px;font-size:11.5px;line-height:1.45}
 }
 
+@media (max-width:767px){
+  /* public catalog: the hero and the filter block must not push the first product off the screen */
+  #top > .container{padding-top:16px!important;padding-bottom:12px!important}
+  #top > .container > .grid > .relative{display:none!important}
+  #top .text-white > .grid.grid-cols-2{display:none!important}
+  #top h1{font-size:1.3rem!important;line-height:1.35!important;margin-bottom:8px!important}
+  #top p{display:none!important}
+  #top .text-white > .inline-flex{border:0!important;background:none!important;padding:0!important;margin-bottom:8px!important;font-size:11px!important;color:#cbd5e1!important}
+  #top .text-white > .flex.flex-wrap{gap:6px!important;margin-bottom:0!important}
+  #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{padding:9px 12px!important;font-size:12px!important;border-radius:12px!important}
+  #products{padding-top:14px!important;padding-bottom:20px!important}
+  #products > .container > .text-center{margin-bottom:10px!important}
+  #products .section-title{font-size:1.05rem!important;line-height:1.35!important}
+  #products > .container > .text-center > p,#products > .container > .text-center > div{display:none!important}
+  #products > .container > .rounded-\[2rem\]{padding:8px!important;margin-bottom:10px!important;border-radius:16px!important}
+  #products > .container > .rounded-\[2rem\] label{display:none!important}
+  #products > .container > .rounded-\[2rem\] .grid{gap:6px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #products > .container > .rounded-\[2rem\] input,#products > .container > .rounded-\[2rem\] select{padding:8px 10px!important;font-size:12px!important;border-radius:10px!important}
+  #products > .container > .rounded-\[2rem\] input[type=range]{margin-top:2px!important;height:6px!important}
+  #productsGrid{gap:10px!important}
+  #productsGrid .fgc-card{border-radius:14px!important;padding:8px!important}
+  #productsGrid .fgc-card img{height:84px!important;object-fit:contain}
+  #productsGrid .fgc-card h3,#productsGrid .fgc-card .fgc-name{font-size:12px!important;line-height:1.35!important}
+  #productsGrid .fgc-card button{padding:6px 8px!important;font-size:11px!important}
+  #productsGrid .fgc-card p,#productsGrid .fgc-card li{font-size:11px!important;line-height:1.4!important}
+  #products .fg-brandbar{padding:4px 0!important;max-height:48px!important;overflow-y:auto!important}
+  #productsGrid .fgc-media{height:82px!important}
+  #productsGrid .fgc-media img{height:82px!important;width:100%!important;object-fit:contain!important}
+  #productsGrid .fgc-card h3{font-size:12.5px!important;min-height:0!important;line-height:1.35!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important}
+  #productsGrid .fgc-body{padding:8px!important;gap:5px!important}
+  #productsGrid .fgc-tags span{font-size:9.5px!important;padding:1px 5px!important}
+  #productsGrid .fgc-model{font-size:10px!important}
+  #productsGrid .fgc-specs{display:none!important}
+  #productsGrid .fgc-actions button,#productsGrid .fgc-actions a{padding:6px 4px!important;font-size:10.5px!important;border-radius:8px!important}
+  #products > .container > .flex.flex-wrap.items-center{gap:4px!important;margin-bottom:6px!important;font-size:11px!important}
+  #products > .container > .flex.flex-wrap.items-center button{padding:4px 8px!important;font-size:11px!important}
+  #products > .container > .rounded-\[2rem\]{padding:6px!important;margin-bottom:8px!important}
+  #products > .container > .rounded-\[2rem\] .grid{gap:5px!important}
+  #products > .container > .rounded-\[2rem\] input,#products > .container > .rounded-\[2rem\] select{padding:7px 8px!important}
+  #products .fg-brandbar{max-height:40px!important}
+}
+
 @media (max-width:430px){
   #adminPanel .mobile-toolbar button{flex:1 1 calc(33.33% - 6px)}
   #adminPanel .admin-view h2,#adminPanel .fg-upgrade h2{font-size:1.05rem}
