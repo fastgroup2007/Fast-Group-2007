@@ -165,3 +165,18 @@
 @media (min-width:1280px){#adminProductsList{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important}}
 @media (min-width:1024px) and (max-width:1279px){#adminProductsList{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important}}
 @media (max-width:1023px){#adminProductsList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+
+/* admin products on phones: list first, the add-product form behind a button */
+#adminProductFormToggle{display:none}
+@media (max-width:1023px){
+  #adminProductFormToggle{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;font-size:13px;border:0}
+  /* the products screen must flow with the page on a phone: nothing pinned, nothing internally scrolled */
+  #adminPanel.fg-products-flow > div{overflow-y:auto!important;height:100%!important}
+  #adminProductsView{display:block!important;flex:0 0 auto!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important}
+  #adminProductsView > div{overflow:visible!important;height:auto!important;max-height:none!important}
+  #adminProductForm{display:none}
+  #adminProductsView.fg-form-open #adminProductForm{display:block;border-left:0;padding:10px 12px}
+  #adminProductsView.fg-form-open #adminProductFormToggle{background:#0f172a}
+  #adminPanel .mobile-toolbar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;padding-bottom:4px!important;-webkit-overflow-scrolling:touch}
+  #adminPanel .mobile-toolbar button{flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:11.5px!important;padding:7px 11px!important}
+}

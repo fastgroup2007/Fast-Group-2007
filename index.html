@@ -1080,7 +1080,7 @@
       </div>
 
       <div id="adminProductsView" data-admin-view="products" class="admin-view flex-1 overflow-hidden grid lg:grid-cols-[420px,1fr]">
-        <div class="border-l border-slate-200 dark:border-slate-800 p-5 overflow-y-auto admin-scroll">
+        <div id="adminProductForm" class="border-l border-slate-200 dark:border-slate-800 p-5 overflow-y-auto admin-scroll">
           <div class="flex items-center justify-between mb-4">
             <div class="font-black text-xl" id="formTitle">إضافة منتج جديد</div>
             <button onclick="resetAdminForm()" class="text-sm font-black text-brand-700 dark:text-brand-300">تفريغ</button>
@@ -1170,6 +1170,7 @@
         </div>
 
         <div class="p-5 overflow-y-auto admin-scroll">
+          <button type="button" id="adminProductFormToggle" class="fg-prod-form-toggle" onclick="toggleAdminProductForm()">+ إضافة منتج جديد</button>
           <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
             <div>
               <div class="font-black text-xl">المنتجات الحالية</div>
@@ -3919,7 +3920,16 @@ function renderAdminAccountsInModal(){
   }).join('');
 }
 
+function toggleAdminProductForm(){
+  const view=document.getElementById('adminProductsView');
+  if(!view) return;
+  view.classList.toggle('fg-form-open');
+  if(view.classList.contains('fg-form-open')) document.getElementById('adminProductForm')?.scrollIntoView({block:'start'});
+}
+function closeAdminProductForm(){ document.getElementById('adminProductsView')?.classList.remove('fg-form-open'); }
+
 function resetAdminForm(){
+  closeAdminProductForm();
   document.getElementById('formTitle').textContent = 'إضافة منتج جديد';
   ['apId','apName','apModel','apHp','apCooling','apPrice','apOriginalPrice','apRefrigerant','apArea','apImg','apBadge','apFeatures'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('apBrand').value = 'Carrier';
@@ -3967,6 +3977,7 @@ function saveProduct(){
   renderAdminProducts();
   applyFilters();
   resetAdminForm();
+  closeAdminProductForm();
   toast(index >= 0 ? 'تم تعديل المنتج' : 'تمت إضافة المنتج');
 }
 
@@ -3974,6 +3985,7 @@ function fillAdminForm(id){
   if(!requireAdminAccess('products')) return;
   const p = products.find(x => x.id === id);
   if(!p) return;
+  document.getElementById('adminProductsView')?.classList.add('fg-form-open');
   document.getElementById('formTitle').textContent = 'تعديل المنتج';
   document.getElementById('apId').value = p.id;
   document.getElementById('apBrand').value = p.brand;
@@ -4036,6 +4048,7 @@ function renderAdminProducts(){
 
 function switchAdminView(view){
   if(!requireAdminAccess(view)) return;
+  document.getElementById('adminPanel')?.classList.toggle('fg-products-flow', view === 'products');
   document.querySelectorAll('[data-admin-view]').forEach(el => {
     el.classList.toggle('hidden', el.dataset.adminView !== view);
   });
