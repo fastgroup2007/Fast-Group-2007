@@ -1796,7 +1796,8 @@ const STORAGE_KEYS = {
   adminCreds: 'fg_admin_creds_v1',
   crm: 'fg_admin_crm_v1',
   auditLog: 'fg_audit_log_v1',
-  currentAdmin: 'fg_current_admin_v1'
+  currentAdmin: 'fg_current_admin_v1',
+  compare: 'fg_compare_v1'
 };
 
 const SUPABASE_SYNC = {
@@ -1928,7 +1929,7 @@ function applyCloudState(name, value, updatedAt = ''){
     if(name === 'products'){
       products = normalizeProductsList(value);
       try { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products)); } catch { /* Keep loaded catalog usable when browser storage is full. */ }
-      try { applyFilters(); renderAdminProducts(); renderCompare(); } catch {}
+      try { loadCompareList(); applyFilters(); renderAdminProducts(); renderCompare(); } catch {}
     } else if(name === 'crm'){
       crmData = normalizeCrmData(mergeLocalPrivateAssets(value));
       localStorage.setItem(STORAGE_KEYS.crm, JSON.stringify(crmData));
@@ -3105,14 +3106,28 @@ function addToCompare(id){
     toggleCompareDrawer(true);
     return;
   }
-  compareList.push(id);
+  compareList.push(String(id));
+  saveCompareList();
   renderCompare();
   toggleCompareDrawer(true);
   toast('تمت إضافة الموديل للمقارنة');
 }
 
-function removeFromCompare(id){ compareList = compareList.filter(x => x !== id); renderCompare(); }
-function clearCompare(){ compareList = []; renderCompare(); }
+function removeFromCompare(id){ compareList = compareList.filter(x => String(x) !== String(id)); saveCompareList(); renderCompare(); }
+function clearCompare(){ compareList = []; saveCompareList(); renderCompare(); }
+
+function saveCompareList(){
+  try { localStorage.setItem(STORAGE_KEYS.compare, JSON.stringify(compareList)); } catch { /* Keep the in-memory comparison usable when browser storage is full. */ }
+}
+
+function loadCompareList(){
+  try{
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEYS.compare) || '[]');
+    compareList = Array.isArray(stored) ? stored.map(id => String(id)).slice(0, 3) : [];
+  } catch { compareList = []; }
+  const kept = compareList.filter(id => products.some(p => String(p.id) === id));
+  if(kept.length !== compareList.length){ compareList = kept; saveCompareList(); }
+}
 
 function toggleCompareDrawer(force){
   const drawer = document.getElementById('compareDrawer');
@@ -3122,6 +3137,9 @@ function toggleCompareDrawer(force){
 
 function renderCompare(){
   const c = document.getElementById('compareContent');
+  if(!c) return;
+  const resolved = compareList.filter(id => products.some(p => String(p.id) === String(id)));
+  if(resolved.length !== compareList.length){ compareList = resolved; saveCompareList(); }
   if(!compareList.length){
     c.innerHTML = `<div class="text-center py-12">
       <div class="text-5xl mb-3">📊</div>
@@ -3130,7 +3148,7 @@ function renderCompare(){
     </div>`;
     return;
   }
-  const items = compareList.map(id => products.find(p => p.id === id)).filter(Boolean);
+  const items = compareList.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
   const rows = [
     ['الماركة', 'brand'],
     ['السعر', 'price'],
@@ -3143,7 +3161,7 @@ function renderCompare(){
     ['المساحة', 'area']
   ];
   c.innerHTML = `
-    <div class="grid" style="grid-template-columns: 200px repeat(${items.length}, minmax(220px,1fr));">
+    <div class="grid fg-compare-grid" style="--fg-cmp-n:${items.length};grid-template-columns: 200px repeat(${items.length}, minmax(220px,1fr));">
       <div class="p-4 font-black bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">البيان</div>
       ${items.map(p => `
         <div class="p-4 border border-slate-200 dark:border-slate-800">
@@ -3982,7 +4000,8 @@ function deleteProduct(id){
   logAudit('مسح منتج', `${p.brand} ${p.name} — ${p.model}`);
   if(window.FGCatalog) window.FGCatalog.recordDelete(p);
   products = products.filter(x => x.id !== id);
-  compareList = compareList.filter(x => x !== id);
+  compareList = compareList.filter(x => String(x) !== String(id));
+  saveCompareList();
   saveProductsToStorage();
   renderAdminProducts();
   renderCompare();
@@ -5867,6 +5886,7 @@ async function importProductsFile(event){
 
     products = normalized;
     compareList = [];
+    saveCompareList();
     saveProductsToStorage();
     logAudit('استيراد منتجات', `تم استيراد ${normalized.length} منتج`);
     renderAdminProducts();
@@ -6044,6 +6064,7 @@ window.addEventListener('load', async () => {
   calculateHP();
   initReveal();
   initProgressBar();
+  loadCompareList();
   renderCompare();
   resetAdminForm();
   if(!dirtyCrmViews.has('jobs')) resetJobForm();
