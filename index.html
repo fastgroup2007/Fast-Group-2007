@@ -974,6 +974,21 @@
     </div>
   </div>
 
+  <div id="compareTray" class="fg-tray" hidden>
+    <div id="compareTrayBody" class="fg-tray-body" hidden>
+      <div class="fg-tray-head">
+        <span>في المقارنة</span>
+        <button type="button" onclick="clearCompare()" class="fg-tray-clear">تفريغ</button>
+      </div>
+      <div id="compareTrayList" class="fg-tray-list"></div>
+      <button type="button" onclick="openCompareFromTray()" class="fg-tray-open">افتح المقارنة</button>
+    </div>
+    <button type="button" id="compareTrayToggle" onclick="toggleCompareTray()" aria-expanded="false">
+      <span class="fg-tray-icon">⇄</span>
+      <span id="compareTrayCount">المقارنة (0)</span>
+    </button>
+  </div>
+
   <div id="compareDrawer" class="fixed inset-x-0 bottom-0 z-[125] translate-y-full transition-transform duration-300">
     <div class="container mx-auto px-4 pb-4">
       <div class="rounded-t-[2rem] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-strong overflow-hidden">
@@ -1930,7 +1945,7 @@ function applyCloudState(name, value, updatedAt = ''){
     if(name === 'products'){
       products = normalizeProductsList(value);
       try { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products)); } catch { /* Keep loaded catalog usable when browser storage is full. */ }
-      try { loadCompareList(); applyFilters(); renderAdminProducts(); renderCompare(); } catch {}
+      try { loadCompareList(); applyFilters(); renderAdminProducts(); renderCompare(); renderCompareTray(); } catch {}
     } else if(name === 'crm'){
       crmData = normalizeCrmData(mergeLocalPrivateAssets(value));
       localStorage.setItem(STORAGE_KEYS.crm, JSON.stringify(crmData));
@@ -3097,25 +3112,57 @@ function setModalMainImage(src, el){
 }
 
 function addToCompare(id){
-  if(compareList.includes(id)){
+  if(compareList.includes(String(id))){
     toast('الموديل موجود بالفعل في المقارنة');
-    toggleCompareDrawer(true);
+    renderCompareTray();
     return;
   }
   if(compareList.length >= 3){
     toast('تقدر تقارن حتى 3 موديلات فقط');
-    toggleCompareDrawer(true);
+    renderCompareTray();
     return;
   }
   compareList.push(String(id));
   saveCompareList();
   renderCompare();
-  toggleCompareDrawer(true);
-  toast('تمت إضافة الموديل للمقارنة');
+  renderCompareTray();
+  toast(`تمت إضافة الموديل — في المقارنة ${compareList.length}`);
 }
 
-function removeFromCompare(id){ compareList = compareList.filter(x => String(x) !== String(id)); saveCompareList(); renderCompare(); }
-function clearCompare(){ compareList = []; saveCompareList(); renderCompare(); }
+function compareTrayItems(){
+  return compareList.map(id => products.find(p => String(p.id) === String(id))).filter(Boolean);
+}
+
+function renderCompareTray(){
+  const tray=document.getElementById('compareTray');
+  if(!tray) return;
+  const items=compareTrayItems();
+  const count=document.getElementById('compareTrayCount');
+  const list=document.getElementById('compareTrayList');
+  const body=document.getElementById('compareTrayBody');
+  if(count) count.textContent=items.length?`المقارنة (${items.length})`:'المقارنة';
+  if(list) list.innerHTML=items.map(p=>`<div class="fg-tray-item"><span>${escapeHtml(p.name)}</span><button type="button" onclick="removeFromCompare('${escapeJs(p.id)}')" aria-label="إزالة">✕</button></div>`).join('') || '<p class="fg-tray-empty">مفيش موديلات لسه</p>';
+  tray.hidden = items.length===0;
+  if(!items.length && body) { body.hidden=true; document.getElementById('compareTrayToggle')?.setAttribute('aria-expanded','false'); }
+}
+
+function toggleCompareTray(){
+  const body=document.getElementById('compareTrayBody');
+  const toggle=document.getElementById('compareTrayToggle');
+  if(!body) return;
+  body.hidden=!body.hidden;
+  if(toggle) toggle.setAttribute('aria-expanded', body.hidden?'false':'true');
+}
+
+function openCompareFromTray(){
+  const body=document.getElementById('compareTrayBody');
+  if(body) body.hidden=true;
+  renderCompare();
+  toggleCompareDrawer(true);
+}
+
+function removeFromCompare(id){ compareList = compareList.filter(x => String(x) !== String(id)); saveCompareList(); renderCompare(); renderCompareTray(); }
+function clearCompare(){ compareList = []; saveCompareList(); renderCompare(); renderCompareTray(); }
 
 function saveCompareList(){
   try { localStorage.setItem(STORAGE_KEYS.compare, JSON.stringify(compareList)); } catch { /* Keep the in-memory comparison usable when browser storage is full. */ }
@@ -6091,6 +6138,7 @@ window.addEventListener('load', async () => {
   initProgressBar();
   loadCompareList();
   renderCompare();
+  renderCompareTray();
   resetAdminForm();
   if(!dirtyCrmViews.has('jobs')) resetJobForm();
   initStarPicker();
