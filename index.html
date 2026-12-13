@@ -1234,7 +1234,8 @@
               <div class="flex items-center justify-between gap-4 mb-4 flex-wrap">
                 <div>
                   <div class="font-black text-xl">قائمة العملاء</div>
-                  <div class="text-sm text-slate-500">بحث بالاسم أو الرقم أو المنطقة.</div>
+                  <div class="text-sm text-slate-500">بحث فوري بالاسم (الحروف بالترتيب)، أو رقم الموبايل أو الرقم البديل، أو اسم ملف البطاقة والفاتورة. اضغط على العميل يفتح سجله.</div>
+                  <div id="crmCustomerSearchCount" class="text-xs text-slate-500 mt-1"></div>
                 </div>
                 <div class="flex gap-2 w-full md:w-auto">
                   <input id="crmCustomerSearch" oninput="renderCustomers()" type="text" placeholder="بحث..." class="w-full md:w-72 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
@@ -4214,14 +4215,17 @@ async function saveCustomer(){
 function renderCustomers(){
   const container = document.getElementById('crmCustomersList');
   if(!container) return;
-  const q = document.getElementById('crmCustomerSearch')?.value?.trim().toLowerCase() || '';
+  const q = document.getElementById('crmCustomerSearch')?.value?.trim() || '';
   const status = document.getElementById('crmCustomerFilter')?.value || 'all';
-  const list = sortCustomers(crmData.customers.filter(c => {
-    const haystack = [c.name,c.phone,c.altPhone,c.area,c.address].join(' ').toLowerCase();
-    return (!q || haystack.includes(q)) && (status === 'all' || c.status === status);
-  }), crmData.jobs.filter(canAccessJobRecord), document.getElementById('crmCustomerSort')?.value || 'name');
+  const matches = crmData.customers.filter(c => (status === 'all' || c.status === status) && customerSearchScore(q, c) > 0);
+  const list = sortCustomers(matches, crmData.jobs.filter(canAccessJobRecord), document.getElementById('crmCustomerSort')?.value || 'name');
+  const countEl = document.getElementById('crmCustomerSearchCount');
+  if(countEl){
+    countEl.textContent = !crmData.customers.length ? ''
+      : q ? `${matches.length} عميل مطابق` : `${matches.length} عميل`;
+  }
   if(!list.length){
-    container.innerHTML = `<div class="md:col-span-2 xl:col-span-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-500">لا يوجد عملاء مطابقين.</div>`;
+    container.innerHTML = `<div class="md:col-span-2 xl:col-span-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-500">${crmData.customers.length ? 'مفيش عميل مطابق للبحث.' : 'لا يوجد عملاء مسجلين.'}</div>`;
     return;
   }
   container.innerHTML = list.map(c => {
@@ -4333,15 +4337,26 @@ function customerNameSearchScore(letters, name){
   }
   return 2;
 }
+function customerDocumentText(customer){
+  const assets = [customer?.idCard, customer?.taxInvoice]
+    .flatMap(value => Array.isArray(value) ? value : [value])
+    .filter(Boolean)
+    .map(asset => `${asset.name || ''} ${asset.label || ''}`)
+    .join(' ');
+  return normalizeCustomerSearch(assets);
+}
 function customerSearchScore(query, customer){
   const text = normalizeCustomerSearch(query);
   if(!text) return 1;
   const digits = text.replace(/[^0-9]/g, '');
   const letters = text.replace(/[0-9]/g, '');
-  const nameScore = letters ? customerNameSearchScore(letters, normalizeCustomerSearch(customer.name)) : 1;
-  if(!nameScore) return 0;
-  if(digits && !normalizeCustomerSearch(`${customer.phone || ''} ${customer.altPhone || ''}`).includes(digits)) return 0;
-  return nameScore;
+  const phones = normalizeCustomerSearch(`${customer.phone || ''} ${customer.altPhone || ''}`);
+  const documents = customerDocumentText(customer);
+  if(digits && !(phones.includes(digits) || documents.includes(digits))) return 0;
+  if(!letters) return 1;
+  const nameScore = customerNameSearchScore(letters, normalizeCustomerSearch(customer.name));
+  if(nameScore) return nameScore;
+  return customerNameSearchScore(letters, documents) ? 3 : 0;
 }
 function renderJobCustomerSelected(){
   const box = document.getElementById('crmJobCustomerSelected');
@@ -4396,6 +4411,55 @@ renderCrm = function(){
   syncJobCustomerPicker();
 };
 
+function customerHistoryCard(title, count, body, emptyText){
+  return `<div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4"><div class="flex items-center justify-between gap-2 mb-3 flex-wrap"><div class="font-black text-lg">${escapeHtml(title)}</div>${count === null ? '' : crmPill(`${count}`)}</div>${body || `<div class="text-sm text-slate-500">${escapeHtml(emptyText || 'لا يوجد')}</div>`}</div>`;
+}
+function customerHistoryRow(title, meta, extra){
+  return `<div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 mb-2"><div class="font-bold">${escapeHtml(title)}</div><div class="text-sm text-slate-500 mt-1">${escapeHtml(meta || '')}</div>${extra ? `<div class="text-sm mt-1">${escapeHtml(extra)}</div>` : ''}</div>`;
+}
+function customerHistorySections(customer, jobs, purchases, relatedExpenses){
+  const openJobs = jobs.filter(job => job.status !== 'تم التنفيذ');
+  const doneJobs = jobs.filter(job => job.status === 'تم التنفيذ');
+  const openBody = openJobs.map(job => customerHistoryRow(
+    `${job.type || 'شغل'} — ${job.title || 'بدون عنوان'}`,
+    `${job.status} | ${job.dueDate ? `الموعد ${job.dueDate}${job.dueTime ? ' الساعة ' + job.dueTime : ''}` : 'بدون موعد'} | ${crmTeamNames(job).join('، ') || 'الفني يُحدد لاحقًا'}`,
+    job.description || job.report || ''
+  )).join('');
+  const doneBody = doneJobs.map(job => customerHistoryRow(
+    `${job.type || 'شغل'} — ${job.title || 'بدون عنوان'}`,
+    `${actualVisitDate(job) || 'تاريخ التنفيذ غير مسجل'} | ${crmTeamNames(job).join('، ') || 'الفريق غير مسجل'} | إيراد ${formatMoney(jobRevenue(job))} | صافي ${formatMoney(jobNetProfit(job))}`,
+    job.report || job.description || ''
+  )).join('');
+  const invoiceTotal = purchases.reduce((sum, purchase) => sum + moneyValue(purchase.amount), 0);
+  const paidTotal = purchases.filter(purchase => purchase.payment === 'مدفوع').reduce((sum, purchase) => sum + moneyValue(purchase.amount), 0);
+  const expensesTotal = (relatedExpenses || []).reduce((sum, expense) => sum + moneyValue(expense.amount), 0);
+  const invoiceBody = purchases
+    .slice()
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    .map(purchase => customerHistoryRow(
+      `${purchase.item || 'مشتريات'} × ${formatPrice(moneyValue(purchase.quantity || 1))}`,
+      `${purchase.date || '-'} | ${purchase.payment || 'غير محدد'} | ${formatMoney(purchase.amount)}${purchase.warranty ? ' | سيريال/ضمان ' + purchase.warranty : ''}`,
+      ''
+    )).join('') + `<div class="grid grid-cols-2 gap-2 mt-2 text-sm"><div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2">إجمالي المبيعات <b>${formatMoney(invoiceTotal)}</b></div><div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2">مدفوع <b>${formatMoney(paidTotal)}</b></div><div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2">متبقي <b>${formatMoney(invoiceTotal - paidTotal)}</b></div><div class="rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2">مصروفات مرتبطة <b>${formatMoney(expensesTotal)}</b></div></div>`;
+  const devices = [];
+  jobs.forEach(job => (job.lines || []).forEach(line => devices.push({
+    title: `${line.title || line.model || 'جهاز'} × ${formatPrice(moneyValue(line.qty || 1))}`,
+    meta: `من شغل: ${job.title || job.type || '-'} | ${actualVisitDate(job) || job.dueDate || 'بدون تاريخ'}${moneyValue(line.unitPrice) ? ' | ' + formatMoney(line.unitPrice) : ''}`
+  })));
+  purchases.forEach(purchase => devices.push({
+    title: `${purchase.item || 'جهاز'} × ${formatPrice(moneyValue(purchase.quantity || 1))}`,
+    meta: `من المشتريات | ${purchase.date || '-'} | ${formatMoney(purchase.amount)}${purchase.warranty ? ' | سيريال/ضمان ' + purchase.warranty : ''}`
+  }));
+  const devicesBody = devices.map(device => customerHistoryRow(device.title, device.meta, '')).join('');
+  const notesBody = customer.notes ? `<div class="text-sm whitespace-pre-wrap">${escapeHtml(customer.notes)}</div>` : '';
+  return `<div class="grid md:grid-cols-2 gap-3 mb-5">
+      ${customerHistoryCard('الشغل المطلوب والجاري', openJobs.length, openBody, 'مفيش شغل مطلوب حاليًا.')}
+      ${customerHistoryCard('الزيارات والشغل المنفذ', doneJobs.length, doneBody, 'مفيش شغل منفذ مسجل.')}
+      ${customerHistoryCard('الفواتير والمشتريات', purchases.length, invoiceBody, 'مفيش مشتريات مسجلة.')}
+      ${customerHistoryCard('الأجهزة', devices.length, devicesBody, 'مفيش أجهزة مسجلة.')}
+      ${customerHistoryCard('الملاحظات', null, notesBody, 'مفيش ملاحظات.')}
+    </div>`;
+}
 function renderCustomerProfile(){
   const el = document.getElementById('crmCustomerProfile');
   if(!el) return;
@@ -4444,6 +4508,7 @@ function renderCustomerProfile(){
       <div class="rounded-2xl bg-sky-50 dark:bg-sky-900/20 p-4"><div class="text-sm text-slate-500">مكسب الأجهزة آخر السنة</div><div class="font-black text-2xl text-sky-700 dark:text-sky-300">${formatMoney(yearEndSalesProfit)}</div></div>
     </div>
     ${(c.idCard || c.taxInvoice) ? `<div class="mb-5"><div class="font-black text-lg mb-3">مستندات العميل</div><div class="grid grid-cols-2 md:grid-cols-4 gap-3">${renderStoredAsset(c.idCard,'بطاقة العميل')}${renderStoredAsset(c.taxInvoice,'الفاتورة الضريبية')}</div></div>` : ''}
+    ${customerHistorySections(c, jobs, purchases, relatedExpenses)}
     <div class="grid lg:grid-cols-[340px,1fr] gap-4">
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
         <div class="font-black text-lg mb-3">إضافة مشتريات</div>
