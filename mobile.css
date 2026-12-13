@@ -210,3 +210,18 @@
   #adminCredentialsModal input,#adminCredentialsModal select,#adminCredentialsModal button{max-width:100%!important}
   .dark #adminCredentialsModal > div > div:first-child{background:#020617;border-bottom-color:#1e293b}
 }
+
+@media (max-width:767px){
+  /* hero: the stat tiles stay four in one row, the mazaya card keeps all its blocks but tight */
+  #top .grid:has(> .glass){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  #top .text-white > div[class*="grid-cols-2"]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  #top .text-white > div[class*="grid-cols-2"] > .glass{width:auto!important;min-width:0!important}
+  #top .glass{padding:4px 3px!important;border-radius:8px!important}
+  #top .glass > div:first-child{font-size:11px!important;line-height:1.15!important}
+  #top .glass > div:last-child{font-size:8px!important;line-height:1.15!important;margin-top:1px!important}
+  #top .relative .grid.gap-4 > .rounded-3xl{padding:5px 6px!important;border-radius:10px!important;display:flex!important;align-items:center!important;gap:8px!important;text-align:right!important}
+  #top .relative .grid.gap-4 > .rounded-3xl > div:first-child{width:20px!important;height:20px!important;margin:0!important;flex:0 0 auto!important;border-radius:6px!important}
+  #top .relative .grid.gap-4 > .rounded-3xl svg{width:12px!important;height:12px!important}
+  #top .relative .grid.gap-4 > .rounded-3xl .font-black,#top .relative .grid.gap-4 > .rounded-3xl h3{font-size:11px!important;line-height:1.25!important;margin:0!important}
+  #top .relative .grid.gap-4 > .rounded-3xl p{font-size:9px!important;line-height:1.3!important;margin:0!important}
+}
