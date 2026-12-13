@@ -3746,6 +3746,14 @@ function openAdminCredentialsModal(){
     toast('إدارة الصلاحيات متاحة للمالك فقط');
     return;
   }
+  try { history.pushState({fgModal:'credentials'}, ''); } catch {}
+  if(!window.fgCredentialsBackBound){
+    window.fgCredentialsBackBound = true;
+    window.addEventListener('popstate', () => {
+      const modal = document.getElementById('adminCredentialsModal');
+      if(modal && !modal.classList.contains('hidden')) closeAdminCredentialsModal(true);
+    });
+  }
   document.getElementById('acUsername').value = '';
   document.getElementById('acNewPass').value = '';
   document.getElementById('acConfirmPass').value = '';
@@ -3762,10 +3770,14 @@ function openAdminCredentialsModal(){
   document.body.style.overflow = 'hidden';
 }
 
-function closeAdminCredentialsModal(){
+function closeAdminCredentialsModal(fromHistory){
   const modal = document.getElementById('adminCredentialsModal');
-  modal.classList.add('hidden');
-  modal.classList.remove('flex');
+  const wasOpen = modal && !modal.classList.contains('hidden');
+  if(modal){
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  if(wasOpen && !fromHistory && window.fgCredentialsBackBound){ try { history.back(); } catch {} }
   if(document.getElementById('adminPanel')?.classList.contains('hidden')) document.body.style.overflow = '';
 }
 
