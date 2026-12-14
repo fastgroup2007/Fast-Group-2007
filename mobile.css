@@ -233,3 +233,36 @@
 @media (max-width:400px){
   #top .text-white > .flex.flex-wrap > a,#top .text-white > .flex.flex-wrap > button{font-size:.72rem!important;padding:.55rem .15rem!important}
 }
+
+/* ---------- admin exit: always reachable on a phone ---------- */
+/* The panel toolbar (which holds خروج and إغلاق) is hidden behind the «الأوامر» toggle on small
+   screens, so the panel had no visible way out. This bar is fixed to the bottom of the panel. */
+#adminPanel .fg-admin-exit{display:none}
+@media (max-width:1023px){
+  #adminPanel .fg-admin-exit{
+    display:flex;
+    position:fixed;
+    inset-inline:12px;
+    bottom:12px;
+    height:auto!important;
+    max-height:none!important;
+    gap:8px;
+    z-index:170;
+  }
+  #adminPanel .fg-admin-exit button{
+    flex:1 1 0;
+    min-height:44px;
+    padding:10px 14px;
+    border-radius:14px;
+    font-size:14px;
+    font-weight:800;
+    box-shadow:0 8px 24px rgba(15,23,42,.28);
+  }
+  #adminPanel .fg-admin-exit-logout{background:#0f172a;color:#fff;border:1px solid #0f172a}
+  .dark #adminPanel .fg-admin-exit-logout{background:#fff;color:#0f172a;border-color:#fff}
+  #adminPanel .fg-admin-exit-close{background:#fff;color:#0f172a;border:1px solid #cbd5e1}
+  .dark #adminPanel .fg-admin-exit-close{background:#0f172a;color:#e2e8f0;border-color:#334155}
+  /* keep the last rows of every screen clear of the bar */
+  #adminPanel .admin-view{padding-bottom:80px!important}
+  #adminPanel.fg-products-flow > div{padding-bottom:80px!important}
+}
