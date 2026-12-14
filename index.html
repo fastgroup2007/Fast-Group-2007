@@ -1232,6 +1232,11 @@
               <select id="crmCustomerParent" class="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                 <option value="">عميل مستقل (غير تابع لعميل آخر)</option>
               </select>
+              <div class="grid gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-3">
+                <div class="text-sm font-black text-slate-600 dark:text-slate-300">تابع لمين</div>
+                <select id="crmCustomerEngineer" onchange="customerEngineerChanged('crmCustomerEngineer','crmCustomerEngineerNew')" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none"></select>
+                <input id="crmCustomerEngineerNew" type="text" placeholder="اكتب اسم المهندس الجديد" class="hidden w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+              </div>
               <div class="grid md:grid-cols-2 gap-3">
                 <label class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-3 text-sm font-bold cursor-pointer text-center">بطاقة العميل
                   <input id="crmCustomerIdCard" type="file" accept="image/*,.pdf,application/pdf" multiple class="hidden">
@@ -1255,9 +1260,10 @@
                   <div class="text-sm text-slate-500">بحث فوري بالاسم (الحروف بالترتيب)، أو رقم الموبايل أو الرقم البديل، أو اسم ملف البطاقة والفاتورة. اضغط على العميل يفتح سجله.</div>
                   <div id="crmCustomerSearchCount" class="text-xs text-slate-500 mt-1"></div>
                 </div>
-                <div class="flex gap-2 w-full md:w-auto">
+                <div class="crm-customer-tools flex gap-2 w-full md:w-auto">
                   <input id="crmCustomerSearch" oninput="renderCustomers()" type="text" placeholder="بحث..." class="w-full md:w-72 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                   <label class="fg-upgrade">ترتيب العملاء<select id="crmCustomerSort" onchange="renderCustomers()"><option value="name">أبجديًا</option><option value="visit-desc">آخر زيارة — الأحدث أولًا</option><option value="visit-asc">آخر زيارة — الأقدم أولًا</option><option value="registered-desc">تاريخ التسجيل — الأحدث أولًا</option><option value="registered-asc">تاريخ التسجيل — الأقدم أولًا</option></select></label>
+                  <select id="crmCustomerEngineerFilter" onchange="renderCustomers()" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none"></select>
                   <select id="crmCustomerFilter" onchange="renderCustomers()" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-4 py-3 outline-none">
                     <option value="all">كل الحالات</option>
                     <option value="جديد">جديد</option>
@@ -1314,6 +1320,11 @@
                 <select id="crmJobNewCustomerParent" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
                   <option value="">عميل مستقل (غير تابع لعميل آخر)</option>
                 </select>
+                <div class="grid gap-1">
+                  <div class="text-xs font-black text-slate-600 dark:text-slate-300">تابع لمين</div>
+                  <select id="crmJobNewCustomerEngineer" onchange="customerEngineerChanged('crmJobNewCustomerEngineer','crmJobNewCustomerEngineerNew')" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none"></select>
+                  <input id="crmJobNewCustomerEngineerNew" type="text" placeholder="اكتب اسم المهندس الجديد" class="hidden w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 py-2 outline-none">
+                </div>
                 <div class="grid md:grid-cols-2 gap-2">
                   <label class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 text-sm font-bold cursor-pointer text-center">بطاقة العميل
                     <input id="crmJobNewCustomerIdCard" type="file" accept="image/*,.pdf,application/pdf" multiple class="hidden">
@@ -4193,6 +4204,7 @@ function crmTeamNames(job){
 
 function renderCrm(){
   renderCrmSelects();
+  renderCustomerEngineerControls();
   if(canAccessAdmin('customers')){ renderCustomers(); renderCustomerProfile(); }
   if(canAccessAdmin('jobs')) renderJobs();
   if(canAccessAdmin('technicians')){ renderTechnicians(); renderTechProfile(); }
@@ -4243,12 +4255,79 @@ function renderCrmSelects(){
   rebuildAssistantSelects();
 }
 
+/* المهندس المسؤول عن العميل: قائمة من الفنيين/المهندسين المسجلين + أي اسم اتكتب قبل كده، وأخرى لاسم جديد. */
+function customerEngineerOptions(){
+  const names = new Set();
+  (crmData.technicians || []).forEach(tech => { const name = String(tech.name || '').trim(); if(name) names.add(name); });
+  (crmData.customers || []).forEach(customer => { const name = String(customer.engineer || '').trim(); if(name) names.add(name); });
+  return [...names].sort((a, b) => a.localeCompare(b, 'ar'));
+}
+function customerEngineerChanged(selectId, inputId){
+  const select = document.getElementById(selectId);
+  const input = document.getElementById(inputId);
+  if(!select || !input) return;
+  if(select.value === '__new'){
+    input.classList.remove('hidden');
+    input.value = '';
+    try { input.focus(); } catch {}
+    return;
+  }
+  input.classList.add('hidden');
+  input.value = '';
+}
+function setCustomerEngineerControl(selectId, inputId, engineer){
+  const select = document.getElementById(selectId);
+  const input = document.getElementById(inputId);
+  if(!select || !input) return;
+  const value = String(engineer || '').trim();
+  input.classList.add('hidden');
+  input.value = '';
+  if(!value){ select.value = ''; return; }
+  if([...select.options].some(option => option.value === value)){ select.value = value; return; }
+  select.value = '__new';
+  input.classList.remove('hidden');
+  input.value = value;
+}
+function customerEngineerValue(fields){
+  const select = document.getElementById(fields.engineer || '');
+  const input = document.getElementById((fields.engineer || '') + 'New');
+  if(!select) return '';
+  if(select.value === '__new') return String(input?.value || '').trim();
+  return String(select.value || '').trim();
+}
+function renderCustomerEngineerControls(){
+  const options = customerEngineerOptions();
+  [['crmCustomerEngineer','crmCustomerEngineerNew'],['crmJobNewCustomerEngineer','crmJobNewCustomerEngineerNew']].forEach(([selectId, inputId]) => {
+    const select = document.getElementById(selectId);
+    if(!select) return;
+    const current = select.value;
+    const signature = options.join('|');
+    if(select.dataset.signature !== signature){
+      select.dataset.signature = signature;
+      select.innerHTML = '<option value="">بدون مهندس (غير محدد)</option>' + options.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('') + '<option value="__new">أخرى / اسم جديد</option>';
+      if([...select.options].some(option => option.value === current)) select.value = current;
+    }
+  });
+  const filter = document.getElementById('crmCustomerEngineerFilter');
+  if(filter){
+    const current = filter.value || 'all';
+    const signature = options.join('|');
+    if(filter.dataset.signature !== signature){
+      filter.dataset.signature = signature;
+      filter.innerHTML = '<option value="all">كل المهندسين</option>' + options.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('') + '<option value="__none">بدون مهندس</option>';
+      if([...filter.options].some(option => option.value === current)) filter.value = current;
+    }
+  }
+}
+
 function resetCustomerForm(){
   ['crmCustomerId','crmCustomerName','crmCustomerPhone','crmCustomerAltPhone','crmCustomerArea','crmCustomerAddress','crmCustomerNotes'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('crmCustomerStatus').value = 'جديد';
   document.getElementById('crmCustomerParent').value = '';
   document.getElementById('crmCustomerIdCard').value = '';
   document.getElementById('crmCustomerTaxInvoice').value = '';
+  renderCustomerEngineerControls();
+  setCustomerEngineerControl('crmCustomerEngineer','crmCustomerEngineerNew','');
 }
 
 function fillCustomerForm(id){
@@ -4264,18 +4343,20 @@ function fillCustomerForm(id){
   document.getElementById('crmCustomerNotes').value = c.notes || '';
   renderCrmSelects();
   document.getElementById('crmCustomerParent').value = c.parentCustomerId || '';
+  renderCustomerEngineerControls();
+  setCustomerEngineerControl('crmCustomerEngineer','crmCustomerEngineerNew', c.engineer || '');
 }
 
 /* نفس حقول ومخرجات تسجيل العميل، مستخدمة من شاشة العملاء ومن الشغل المطلوب. */
 const customerFormFields = {
   id: 'crmCustomerId', name: 'crmCustomerName', phone: 'crmCustomerPhone', altPhone: 'crmCustomerAltPhone',
   area: 'crmCustomerArea', address: 'crmCustomerAddress', status: 'crmCustomerStatus',
-  parentCustomerId: 'crmCustomerParent', idCard: 'crmCustomerIdCard', taxInvoice: 'crmCustomerTaxInvoice', notes: 'crmCustomerNotes'
+  parentCustomerId: 'crmCustomerParent', engineer: 'crmCustomerEngineer', idCard: 'crmCustomerIdCard', taxInvoice: 'crmCustomerTaxInvoice', notes: 'crmCustomerNotes'
 };
 const jobCustomerFormFields = {
   id: '', name: 'crmJobNewCustomerName', phone: 'crmJobNewCustomerPhone', altPhone: 'crmJobNewCustomerAltPhone',
   area: 'crmJobNewCustomerArea', address: 'crmJobNewCustomerAddress', status: 'crmJobNewCustomerStatus',
-  parentCustomerId: 'crmJobNewCustomerParent', idCard: 'crmJobNewCustomerIdCard', taxInvoice: 'crmJobNewCustomerTaxInvoice', notes: 'crmJobNewCustomerNotes'
+  parentCustomerId: 'crmJobNewCustomerParent', engineer: 'crmJobNewCustomerEngineer', idCard: 'crmJobNewCustomerIdCard', taxInvoice: 'crmJobNewCustomerTaxInvoice', notes: 'crmJobNewCustomerNotes'
 };
 function customerFieldValue(fields, key){
   const element = document.getElementById(fields[key] || '');
@@ -4292,6 +4373,7 @@ function newCustomerRecord(values){
     address: String(values.address || '').trim(),
     status: values.status || 'جديد',
     parentCustomerId: values.parentCustomerId || '',
+    engineer: String(values.engineer || '').trim(),
     idCard: values.idCard || null,
     taxInvoice: values.taxInvoice || null,
     notes: String(values.notes || '').trim(),
@@ -4317,6 +4399,7 @@ async function customerFromForm(fields, existing){
     address: customerFieldValue(fields, 'address'),
     status: customerFieldValue(fields, 'status'),
     parentCustomerId: customerFieldValue(fields, 'parentCustomerId'),
+    engineer: customerEngineerValue(fields),
     idCard,
     taxInvoice,
     notes: customerFieldValue(fields, 'notes'),
@@ -4364,7 +4447,10 @@ function renderCustomers(){
   if(!container) return;
   const q = document.getElementById('crmCustomerSearch')?.value?.trim() || '';
   const status = document.getElementById('crmCustomerFilter')?.value || 'all';
-  const matches = crmData.customers.filter(c => (status === 'all' || c.status === status) && customerSearchScore(q, c) > 0);
+  const engineerFilter = document.getElementById('crmCustomerEngineerFilter')?.value || 'all';
+  const matches = crmData.customers.filter(c => (status === 'all' || c.status === status)
+    && (engineerFilter === 'all' || (engineerFilter === '__none' ? !String(c.engineer || '').trim() : String(c.engineer || '').trim() === engineerFilter))
+    && customerSearchScore(q, c) > 0);
   const list = sortCustomers(matches, crmData.jobs.filter(canAccessJobRecord), document.getElementById('crmCustomerSort')?.value || 'name');
   const countEl = document.getElementById('crmCustomerSearchCount');
   if(countEl){
@@ -4385,7 +4471,7 @@ function renderCustomers(){
         <div class="font-black text-lg">${escapeHtml(c.name)}</div>
         <div class="text-sm text-slate-500 mt-1" dir="ltr">${escapeHtml(c.phone)}</div>
         <div class="text-sm text-slate-500 mt-1">${escapeHtml(c.area || 'بدون منطقة')}</div>${customerVisitSummary(c.id)}<div class="text-sm text-slate-500 mt-1">تاريخ التسجيل: ${escapeHtml((c.createdAt || '').slice(0,10) || 'غير مسجل')}</div>
-        <div class="flex flex-wrap gap-2 mt-3">${crmPill(c.status)}${crmPill(`${jobs} شغل`)}${crmPill(`${purchases} مشتريات`)}</div>
+        <div class="flex flex-wrap gap-2 mt-3">${crmPill(c.status)}${c.engineer ? crmPill(`مهندس: ${c.engineer}`) : ''}${crmPill(`${jobs} شغل`)}${crmPill(`${purchases} مشتريات`)}</div>
       </div>
     `;
   }).join('');
@@ -4428,6 +4514,8 @@ function clearJobNewCustomer(){
   });
   const statusEl = document.getElementById('crmJobNewCustomerStatus');
   if(statusEl) statusEl.value = 'جديد';
+  renderCustomerEngineerControls();
+  setCustomerEngineerControl('crmJobNewCustomerEngineer','crmJobNewCustomerEngineerNew','');
   clearSelectedAssets('crmJobNewCustomerIdCard','crmJobNewCustomerTaxInvoice');
   document.getElementById('crmJobNewCustomerBox')?.classList.add('hidden');
 }
@@ -4652,6 +4740,7 @@ function renderCustomerProfile(){
         <div class="text-slate-500 mt-1" dir="ltr">${escapeHtml(c.phone)}${c.altPhone ? ' / ' + escapeHtml(c.altPhone) : ''}</div>
         <div class="text-slate-500 mt-1">${escapeHtml(c.address || c.area || 'العنوان غير مسجل')}</div>
         ${parentCustomer ? `<div class="text-brand-700 dark:text-brand-300 mt-1 font-bold">تابع للعميل: ${escapeHtml(parentCustomer.name)}</div>` : ''}
+        <div class="text-brand-700 dark:text-brand-300 mt-1 font-bold">تابع لمهندس: ${escapeHtml(String(c.engineer || '').trim() || 'غير محدد')}</div>
       </div>
       <div class="flex gap-2">${crmPill(c.status)}<button onclick="fillCustomerForm('${escapeJs(c.id)}')" class="rounded-xl bg-brand-600 text-white px-4 py-2 font-black text-sm">تعديل</button><button onclick="deleteCustomer('${escapeJs(c.id)}')" class="rounded-xl bg-red-500 hover:bg-red-600 text-white px-4 py-2 font-black text-sm">مسح</button></div>
     </div>

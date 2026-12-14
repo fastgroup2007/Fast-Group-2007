@@ -266,3 +266,12 @@
   #adminPanel .admin-view{padding-bottom:80px!important}
   #adminPanel.fg-products-flow > div{padding-bottom:80px!important}
 }
+
+/* customers list tools: the engineer filter needs a readable width on a phone */
+@media (max-width:1023px){
+  #adminPanel .crm-customer-tools{flex-wrap:wrap;gap:6px}
+  #adminPanel .crm-customer-tools > input{flex:1 1 100%;width:100%!important}
+  #adminPanel .crm-customer-tools > select,
+  #adminPanel .crm-customer-tools > label.fg-upgrade{flex:1 1 calc(50% - 6px);min-width:0}
+  #adminPanel .crm-customer-tools > label.fg-upgrade select{width:100%!important}
+}
