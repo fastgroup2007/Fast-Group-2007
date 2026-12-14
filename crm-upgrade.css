@@ -38,3 +38,5 @@
 .fg-sale-custompct .fg-pct-suffix{display:flex;align-items:center;gap:8px;margin-top:6px;background:#fff;border:1px solid #bae6fd;border-radius:12px;padding:4px 10px}
 .fg-sale-custompct .fg-pct-suffix input{flex:1 1 auto;min-width:0;border:0;outline:none;font-size:18px;font-weight:900;background:transparent;padding:6px 0}
 .fg-sale-custompct .fg-pct-suffix b{font-size:16px;color:#0369a1}
+
+.fg-sale-newcustomer label input.hidden,.fg-sale-newcustomer label select.hidden{display:none!important}

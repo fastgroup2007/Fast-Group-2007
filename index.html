@@ -4256,10 +4256,22 @@ function renderCrmSelects(){
 }
 
 /* المهندس المسؤول عن العميل: قائمة من الفنيين/المهندسين المسجلين + أي اسم اتكتب قبل كده، وأخرى لاسم جديد. */
+/* المهندسين بس: مش الفنيين ولا العمال ولا المشرفين. */
+const CUSTOMER_ENGINEER_BASE = ['مهندس محمود', 'مهندس مصطفى'];
+const isEngineerTitle = value => /مهندس/.test(String(value || ''));
 function customerEngineerOptions(){
-  const names = new Set();
-  (crmData.technicians || []).forEach(tech => { const name = String(tech.name || '').trim(); if(name) names.add(name); });
-  (crmData.customers || []).forEach(customer => { const name = String(customer.engineer || '').trim(); if(name) names.add(name); });
+  const names = new Set(CUSTOMER_ENGINEER_BASE);
+  const notEngineers = new Set();
+  (crmData.technicians || []).forEach(tech => {
+    const name = String(tech.name || '').trim();
+    if(!name) return;
+    if(isEngineerTitle(tech.role) || isEngineerTitle(name)) names.add(name);
+    else notEngineers.add(name);
+  });
+  (crmData.customers || []).forEach(customer => {
+    const name = String(customer.engineer || '').trim();
+    if(name && !notEngineers.has(name)) names.add(name);
+  });
   return [...names].sort((a, b) => a.localeCompare(b, 'ar'));
 }
 function customerEngineerChanged(selectId, inputId){
@@ -4297,7 +4309,7 @@ function customerEngineerValue(fields){
 }
 function renderCustomerEngineerControls(){
   const options = customerEngineerOptions();
-  [['crmCustomerEngineer','crmCustomerEngineerNew'],['crmJobNewCustomerEngineer','crmJobNewCustomerEngineerNew']].forEach(([selectId, inputId]) => {
+  [['crmCustomerEngineer','crmCustomerEngineerNew'],['crmJobNewCustomerEngineer','crmJobNewCustomerEngineerNew'],['saleNewCustomerEngineer','saleNewCustomerEngineerNew']].forEach(([selectId, inputId]) => {
     const select = document.getElementById(selectId);
     if(!select) return;
     const current = select.value;
