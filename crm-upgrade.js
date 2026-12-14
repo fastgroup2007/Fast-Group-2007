@@ -381,15 +381,22 @@ function salePriceTyped(){
   if(margin)margin.readOnly=false;
   const cost=saleItemCost(document.getElementById('saleItem')?.value||'');
   const unit=moneyValue(document.getElementById('saleUnitPrice')?.value);
-  if(margin)margin.value=String(cost>0?Math.round(((unit-cost)/cost)*10000)/100:0);
+  const derivedPercent=cost>0?Math.round(((unit-cost)/cost)*10000)/100:0;
+  if(margin)margin.value=String(derivedPercent);
+  syncSaleCustomPct(derivedPercent);
   markSaleField('price');
   updateSalePreview();
+}
+function syncSaleCustomPct(value){
+  const custom=document.getElementById('saleCustomPct');
+  if(custom)custom.value=String(value);
 }
 function saleMarginTyped(){
   const basis=document.getElementById('saleBasis');
   if(basis&&basis.value!=='custom')basis.value='custom';
   const cost=saleItemCost(document.getElementById('saleItem').value);
   const percent=moneyValue(document.getElementById('saleMargin').value);
+  syncSaleCustomPct(percent);
   setSaleUnitPriceValue(Math.round(cost*(1+percent/100)*100)/100);
   markSaleField('margin');
   updateSalePreview();
