@@ -275,3 +275,37 @@
   #adminPanel .crm-customer-tools > label.fg-upgrade{flex:1 1 calc(50% - 6px);min-width:0}
   #adminPanel .crm-customer-tools > label.fg-upgrade select{width:100%!important}
 }
+
+/* hero stat tiles: the four tiles stay on one compact row on phones.
+   compact.css flattens every #top .grid to display:block under 1024px, so the grid is restored here
+   explicitly for the tiles only. Every tile and all of its text stay; only type and spacing shrink. */
+@media (max-width:767px){
+  #top .text-white > .grid{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:6px!important;
+    align-items:stretch!important;
+  }
+  #top .text-white > .grid > .glass{
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:1px!important;
+    min-width:0!important;
+    padding:6px 3px!important;
+    border-radius:10px!important;
+    text-align:center!important;
+  }
+  #top .text-white > .grid > .glass > div:first-child{
+    font-size:13px!important;
+    line-height:1.15!important;
+    overflow-wrap:anywhere!important;
+  }
+  #top .text-white > .grid > .glass > div:last-child{
+    font-size:9px!important;
+    line-height:1.25!important;
+    margin-top:0!important;
+    overflow-wrap:anywhere!important;
+  }
+}
