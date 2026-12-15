@@ -4026,6 +4026,9 @@ function resetAdminForm(){
   closeAdminProductForm();
   document.getElementById('formTitle').textContent = 'إضافة منتج جديد';
   ['apId','apName','apModel','apHp','apCooling','apPrice','apOriginalPrice','apRefrigerant','apArea','apImg','apBadge','apFeatures'].forEach(id => document.getElementById(id).value = '');
+  adminSavedPrice = null;
+  document.getElementById('apOriginalPrice').dataset.auto = '';
+  document.getElementById('apOriginalPrice').dataset.userEdited = '';
   document.getElementById('apBrand').value = 'Carrier';
   document.getElementById('apType').value = 'Inverter';
   document.getElementById('apCategory').value = 'wall';
@@ -4091,12 +4094,35 @@ function fillAdminForm(id){
   document.getElementById('apCooling').value = p.cooling;
   document.getElementById('apPrice').value = p.price;
   document.getElementById('apOriginalPrice').value = p.originalPrice || '';
+  document.getElementById('apOriginalPrice').dataset.auto = '';
+  document.getElementById('apOriginalPrice').dataset.userEdited = '';
+  adminSavedPrice = Number(p.price) || 0;
   document.getElementById('apRefrigerant').value = p.refrigerant;
   document.getElementById('apArea').value = p.area;
   document.getElementById('apImg').value = p.img;
   document.getElementById('apBadge').value = p.badge || '';
   document.getElementById('apFeatures').value = (p.features || []).join(', ');
 }
+
+/* السعر المحفوظ وقت فتح التعديل: لو السعر الجديد أقل منه، يتحط أوتوماتيك في «السعر قبل الخصم». */
+let adminSavedPrice = null;
+function syncOriginalPriceFromSavedPrice(){
+  const priceEl = document.getElementById('apPrice');
+  const originalEl = document.getElementById('apOriginalPrice');
+  if(!priceEl || !originalEl || adminSavedPrice === null) return;
+  if(originalEl.dataset.userEdited === '1') return;
+  const price = Number(priceEl.value || 0);
+  const auto = originalEl.dataset.auto === '1';
+  if(price > 0 && price < adminSavedPrice){
+    originalEl.value = String(adminSavedPrice);
+    originalEl.dataset.auto = '1';
+  } else if(auto){
+    originalEl.value = '';
+    originalEl.dataset.auto = '';
+  }
+}
+document.getElementById('apPrice')?.addEventListener('input', syncOriginalPriceFromSavedPrice);
+document.getElementById('apOriginalPrice')?.addEventListener('input', event => { event.target.dataset.auto = ''; event.target.dataset.userEdited = '1'; });
 
 function deleteProduct(id){
   if(!requireAdminAccess('products')) return;
